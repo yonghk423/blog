@@ -6,6 +6,10 @@ import { mergeStudies, type SanityStudiesPayload } from "@/sanity/lib/studies"
 import { sanityFetch } from "@/sanity/lib/live"
 import { STUDIES_QUERY } from "@/sanity/queries"
 
+// Refresh the Sanity-backed home index periodically so newly published posts
+// become visible even when no Live Content listener was active at publish time.
+export const revalidate = 60
+
 export default async function HomePage() {
   const { data } = await sanityFetch({ query: STUDIES_QUERY })
   const studies = mergeStudies(data as SanityStudiesPayload | null)
