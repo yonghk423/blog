@@ -3,16 +3,17 @@ import { StudiesHeadLettering } from "@/components/studies-head-lettering"
 import { StudiesList } from "@/components/studies-list"
 import { studies as fallbackStudies, studiesByYear } from "@/lib/site"
 import { mergeStudies, type SanityStudiesPayload } from "@/sanity/lib/studies"
-import { sanityFetch } from "@/sanity/lib/live"
+import { client } from "@/sanity/lib/client"
 import { STUDIES_QUERY } from "@/sanity/queries"
 
-// Refresh the Sanity-backed home index periodically so newly published posts
-// become visible even when no Live Content listener was active at publish time.
-export const revalidate = 60
+const studiesClient = client.withConfig({ useCdn: false, perspective: "published" })
 
 export default async function HomePage() {
-  const { data } = await sanityFetch({ query: STUDIES_QUERY })
-  const studies = mergeStudies(data as SanityStudiesPayload | null)
+  // Read the current index on each request, including full page reloads.
+  const data = await studiesClient.fetch<SanityStudiesPayload>(STUDIES_QUERY, {}, {
+    cache: "no-store",
+  })
+  const studies = mergeStudies(data)
   const groups = studiesByYear(studies.length ? studies : fallbackStudies)
 
   return (
