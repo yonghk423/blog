@@ -1383,11 +1383,16 @@ html.dark .studies-filters select {
 
 .project-page__body {
   margin-top: 36px;
-  font-size: 15px;
+  font-size: calc(15px * var(--article-text-scale, 1));
   font-weight: 400;
   line-height: 1.9;
   letter-spacing: 0;
   color: var(--color-primary);
+}
+
+.project-page__body--large {
+  --article-text-scale: 2;
+  overflow-wrap: anywhere;
 }
 
 .project-page__body p {
@@ -1409,7 +1414,7 @@ html.dark .studies-filters select {
   display: block;
   margin: 1.9em 0 0.75em;
   padding: 0;
-  font-size: 17px;
+  font-size: calc(17px * var(--article-text-scale, 1));
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.4;
@@ -1456,7 +1461,7 @@ html.dark .studies-filters select {
   padding: 8px 12px;
   border-bottom: 1px solid var(--color-line);
   font-family: var(--font-inter), ui-monospace, monospace;
-  font-size: 11px;
+  font-size: calc(11px * var(--article-text-scale, 1));
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1491,7 +1496,7 @@ html.dark .studies-filters select {
 .pt-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--article-text-scale, 1));
   line-height: 1.55;
 }
 
@@ -1538,7 +1543,7 @@ html.dark .studies-filters select {
   display: block;
   margin: 0;
   padding: 0 0 0 1.15em;
-  font-size: 15px;
+  font-size: calc(15px * var(--article-text-scale, 1));
   font-weight: 400;
   line-height: 1.9;
   color: var(--color-primary);
@@ -1583,7 +1588,7 @@ html.dark .studies-filters select {
   padding: 0 0 0 1em;
   border-left: 2px solid var(--color-primary);
   font-weight: 400;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--article-text-scale, 1));
   line-height: 1.85;
 }
 
@@ -1601,16 +1606,16 @@ html.dark .studies-filters select {
   }
 
   .project-page__body {
-    font-size: 15.5px;
+    font-size: calc(15.5px * var(--article-text-scale, 1));
   }
 
   .project-page__body h2,
   .project-page__body h3 {
-    font-size: 18px;
+    font-size: calc(18px * var(--article-text-scale, 1));
   }
 
   .project-page__body li {
-    font-size: 15.5px;
+    font-size: calc(15.5px * var(--article-text-scale, 1));
   }
 }
 

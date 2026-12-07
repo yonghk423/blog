@@ -140,7 +140,7 @@ export default async function StudyPage({params}: Props) {
           </p>
           <h1 className="project-page__title">{post.title}</h1>
           {post.body?.length ? (
-            <div className="project-page__body">
+            <div className={slug === "what-happens-when-you-type-a-url" ? "project-page__body project-page__body--large" : "project-page__body"}>
               <PortableBody value={post.body} />
             </div>
           ) : null}
