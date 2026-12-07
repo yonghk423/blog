@@ -950,9 +950,21 @@ html.dark .studies-filters select {
   text-decoration: none;
 }
 
-.studies-lists :is(input, select, button, a):focus-visible {
+.studies-lists :is(select, button, a):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.studies-filters input:focus {
+  outline: none;
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--color-muted) 80%, var(--color-line));
+}
+
+@media (forced-colors: active) {
+  .studies-filters input:focus {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 .studies-lists__head,
