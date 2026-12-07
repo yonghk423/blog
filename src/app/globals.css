@@ -870,7 +870,7 @@ html.dark .header__theme-label::before {
   transform-origin: left;
 }
 
-.studies-filters :is(input, select, button) {
+.studies-filters :is(input, select) {
   min-width: 0;
   min-height: 44px;
   border: 0;
@@ -899,13 +899,6 @@ html.dark .studies-filters select {
   color: var(--color-muted);
 }
 
-.studies-filters button {
-  padding: 0 2px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.studies-filters button:hover,
 .studies-pagination a:hover,
 .studies-results a:hover,
 .studies-pagination .studies-pagination__current {

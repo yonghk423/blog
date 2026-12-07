@@ -25,7 +25,7 @@ export function StudiesArchive({studies}: {studies: Study[]}) {
   const selectedField = searchKey(params.get("field")?.trim() ?? "")
   const selectedYear = params.get("year")?.trim()
   const filters = {
-    q: params.get("q")?.trim().slice(0, 120) ?? "",
+    q: params.get("q")?.slice(0, 120) ?? "",
     field: fieldsByName.get(selectedField) ?? "",
     year: years.map(String).find((year) => year === selectedYear) ?? "",
   }
