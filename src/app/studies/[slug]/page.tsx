@@ -95,6 +95,10 @@ export default async function StudyPage({params}: Props) {
     (seriesResult.data as StudySeriesItem[] | null) ?? [],
     fallbackItem,
   )
+  const browserSeriesSlug = "what-happens-when-you-type-a-url"
+  const bodyClassName = slug === browserSeriesSlug || series.seriesRootSlug === browserSeriesSlug
+    ? "project-page__body project-page__body--large"
+    : "project-page__body"
 
   const description = studyDescription(post) || site.description
   const image = seoImageUrl(post.seo?.image)
@@ -140,7 +144,7 @@ export default async function StudyPage({params}: Props) {
           </p>
           <h1 className="project-page__title">{post.title}</h1>
           {post.body?.length ? (
-            <div className={slug === "what-happens-when-you-type-a-url" ? "project-page__body project-page__body--large" : "project-page__body"}>
+            <div className={bodyClassName}>
               <PortableBody value={post.body} />
             </div>
           ) : null}
