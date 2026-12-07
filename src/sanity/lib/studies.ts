@@ -1,4 +1,4 @@
-import {formatFields, normalizeFields} from "@/lib/fields"
+import {normalizeFields} from "@/lib/fields"
 import {studyYear, type Study} from "@/lib/site"
 
 export type SanityStudy = {
@@ -37,7 +37,7 @@ export function toStudies(items: SanityStudy[]): Study[] {
     return [
       {
         title: item.title,
-        field: formatFields(fields),
+        field: fields,
         year,
         publishedAt: item.publishedAt,
         href: item.href || undefined,

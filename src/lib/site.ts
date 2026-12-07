@@ -10,7 +10,7 @@ export const site = {
 
 export type Study = {
   title: string
-  field: string
+  field: string | string[]
   year: number
   publishedAt: string
   href?: string

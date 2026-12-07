@@ -9,6 +9,7 @@ import {formatStudyDate, type Study} from "@/lib/site"
 type Group = {
   year: number
   items: Study[]
+  total: number
 }
 
 function StudyRow({study, year}: {study: Study; year?: string}) {
@@ -67,7 +68,7 @@ function StudyRow({study, year}: {study: Study; year?: string}) {
 
 export function StudiesList({groups}: {groups: Group[]}) {
   return (
-    <section className="studies-lists">
+    <div>
       <div className="studies-lists__head">
         <p className="year" />
         <p className="date">
@@ -92,14 +93,14 @@ export function StudiesList({groups}: {groups: Group[]}) {
           <div key={group.year} className="studies-lists__group">
             {group.items.map((study, index) => (
               <StudyRow
-                key={study.href || `${study.year}-${study.title}`}
+                key={`${study.href}-${study.publishedAt}-${study.title}`}
                 study={study}
-                year={index === 0 ? `${group.year} (${group.items.length})` : undefined}
+                year={index === 0 ? `${group.year} (${group.total})` : undefined}
               />
             ))}
           </div>
         ))}
       </div>
-    </section>
+    </div>
   )
 }
