@@ -1,10 +1,46 @@
+"use client"
+
 import Link from "next/link"
+import {useEffect, useRef, type ComponentProps, type FormEvent} from "react"
 
 type Filters = {q: string; field: string; year: string}
 
+function updateLocation(href: string) {
+  if (new URL(href, window.location.href).href !== window.location.href) {
+    window.history.pushState(null, "", href)
+  }
+}
+
+export function StudiesLink({href, ...props}: Omit<ComponentProps<typeof Link>, "href"> & {href: string}) {
+  return <Link {...props} href={href} prefetch={false} onNavigate={(event) => {
+    event.preventDefault()
+    updateLocation(href)
+  }} />
+}
+
 export function StudiesFilters({filters, fields, years}: {filters: Filters; fields: string[]; years: number[]}) {
+  const formRef = useRef<HTMLFormElement>(null)
+  const {q, field, year} = filters
+
+  useEffect(() => {
+    // Restore the visible filters when navigating browser history without remounting the form.
+    for (const [name, value] of Object.entries({q, field, year})) {
+      const control = formRef.current?.elements.namedItem(name)
+      if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) control.value = value
+    }
+  }, [q, field, year])
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const params = new URLSearchParams()
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (typeof value === "string" && value.trim()) params.set(key, value.trim())
+    }
+    updateLocation(params.size ? `/?${params}#studies` : "/#studies")
+  }
+
   return (
-    <form action="/#studies" method="get" role="search" aria-label="글 검색 및 필터" className="studies-filters">
+    <form ref={formRef} onSubmit={submit} action="/#studies" method="get" role="search" aria-label="글 검색 및 필터" className="studies-filters">
       <div className="studies-filters__query">
         <label htmlFor="studies-query" className="sr-only">제목 검색</label>
         <span className="studies-filters__search-icon" aria-hidden="true" />
@@ -50,18 +86,18 @@ export function StudiesPagination({filters, page, pageCount}: {filters: Filters;
 
   return (
     <nav className="studies-pagination" aria-label="글 목록 페이지">
-      {page > 1 && <Link href={pageHref(page - 1)} prefetch={false} rel="prev"><span aria-hidden="true">←</span> 이전</Link>}
+      {page > 1 && <StudiesLink href={pageHref(page - 1)} rel="prev"><span aria-hidden="true">←</span> 이전</StudiesLink>}
       {pages.map((number, index) => (
         <span className="studies-pagination__item" key={number}>
           {index > 0 && number - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}
           {number === page ? (
             <span className="studies-pagination__current" aria-current="page" aria-label={`${number} 페이지`}>{number}</span>
           ) : (
-            <Link href={pageHref(number)} prefetch={false} aria-label={`${number} 페이지`}>{number}</Link>
+            <StudiesLink href={pageHref(number)} aria-label={`${number} 페이지`}>{number}</StudiesLink>
           )}
         </span>
       ))}
-      {page < pageCount && <Link href={pageHref(page + 1)} prefetch={false} rel="next">다음 <span aria-hidden="true">→</span></Link>}
+      {page < pageCount && <StudiesLink href={pageHref(page + 1)} rel="next">다음 <span aria-hidden="true">→</span></StudiesLink>}
     </nav>
   )
 }

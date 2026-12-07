@@ -829,6 +829,7 @@ html.dark .header__theme-label::before {
   --year-w: 88px;
   --date-w: 88px;
   position: relative;
+  min-height: calc(100svh - 52px);
   padding-inline: var(--grid-pad);
   scroll-margin-top: 52px;
 }
