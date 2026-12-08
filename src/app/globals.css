@@ -1391,7 +1391,7 @@ html.dark .studies-filters select {
 }
 
 .project-page__body--large {
-  --article-text-scale: 2;
+  --article-text-scale: 1.25;
   overflow-wrap: anywhere;
 }
 
