@@ -1634,7 +1634,7 @@ html.dark .studies-filters select {
 .about-intro__media {
   position: absolute;
   top: -32px;
-  right: 0;
+  right: clamp(0px, calc(25% - 8.5rem), 64px);
   z-index: 1;
   width: min(27%, 240px);
   margin: 0;
