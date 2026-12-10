@@ -1703,6 +1703,18 @@ html.dark .studies-filters select {
   background: transparent;
 }
 
+html.dark .about-intro__photo {
+  filter: grayscale(1);
+}
+
+@supports not (view-transition-name: root) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.theme-animated .about-intro__photo {
+      transition: filter var(--theme-duration) var(--theme-ease);
+    }
+  }
+}
+
 .about-intro__name {
   margin: 0;
   font-family: var(--font-serif-kr), "Nanum Myeongjo", serif;
