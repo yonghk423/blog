@@ -1,4 +1,5 @@
 import type {Metadata} from "next"
+import {draftMode} from "next/headers"
 import {JsonLd} from "@/components/json-ld"
 import {SanityImage} from "@/components/sanity-image"
 import {
@@ -8,8 +9,11 @@ import {
 import {pageMetadata, truncateDescription} from "@/lib/seo"
 import {seoImageUrl} from "@/lib/seo-image"
 import {about as aboutFallback, site} from "@/lib/site"
+import {client} from "@/sanity/lib/client"
 import {sanityFetch} from "@/sanity/lib/live"
 import {ABOUT_QUERY, PROJECTS_NAV_QUERY} from "@/sanity/queries"
+
+const publishedClient = client.withConfig({useCdn: false, perspective: "published"})
 
 type AboutHighlight = {
   _key: string
@@ -127,9 +131,12 @@ function escapeRegExp(value: string) {
 }
 
 export default async function AboutPage() {
-  const [{data}, {data: nav}] = await Promise.all([
+  const {isEnabled: isDraft} = await draftMode()
+  const [{data}, nav] = await Promise.all([
     sanityFetch({query: ABOUT_QUERY}),
-    sanityFetch({query: PROJECTS_NAV_QUERY}),
+    isDraft
+      ? sanityFetch({query: PROJECTS_NAV_QUERY}).then(({data}) => data)
+      : publishedClient.fetch(PROJECTS_NAV_QUERY, {}, {cache: "no-store"}),
   ])
   const about = data as AboutData | null
   const name = about?.name || aboutFallback.name
