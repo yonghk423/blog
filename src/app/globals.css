@@ -1636,7 +1636,7 @@ html.dark .studies-filters select {
   top: -32px;
   right: 0;
   z-index: 1;
-  width: min(54%, 480px);
+  width: min(27%, 240px);
   margin: 0;
   justify-self: unset;
   background: transparent;
@@ -2167,8 +2167,7 @@ html.dark .studies-filters select {
     top: 0;
     right: 0;
     order: -1;
-    width: min(100%, 320px);
-    max-width: 320px;
+    width: min(50%, 160px);
     margin: 0 auto;
     justify-self: center;
     pointer-events: auto;

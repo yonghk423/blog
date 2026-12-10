@@ -258,7 +258,7 @@ export default async function AboutPage() {
                 height={1260}
                 className="about-intro__photo"
                 priority
-                sizes="(max-width: 767px) 88vw, 400px"
+                sizes="(max-width: 767px) 160px, 240px"
               />
             </div>
           ) : null}
