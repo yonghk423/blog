@@ -26,11 +26,13 @@ export function Header() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const menuId = useId()
-  const desktopMenu = useRef<HTMLDetailsElement>(null)
+  const [collectionsOpen, setCollectionsOpen] = useState(false)
+  const collectionsId = useId()
+  const collectionsToggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setOpen(false)
-    if (desktopMenu.current) desktopMenu.current.open = false
+    setCollectionsOpen(false)
   }, [pathname])
 
   useEffect(() => {
@@ -70,37 +72,45 @@ export function Header() {
 
         <nav className="header__nav header__desktop" aria-label="주요 메뉴">
           <ul className="header__list">
+            <li
+              className="header__collections"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setCollectionsOpen(false)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape" || !collectionsOpen) return
+                setCollectionsOpen(false)
+                collectionsToggle.current?.focus()
+              }}
+            >
+              <button
+                ref={collectionsToggle}
+                type="button"
+                className="header__collections-toggle"
+                aria-label="프로젝트 글 메뉴"
+                aria-controls={collectionsId}
+                aria-expanded={collectionsOpen}
+                onClick={() => setCollectionsOpen((value) => !value)}
+              >
+                <span className="header__burger" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </button>
+              <ul
+                id={collectionsId}
+                className="header__collections-list"
+                aria-hidden={!collectionsOpen}
+                inert={!collectionsOpen}
+              >
+                <StudyCollectionLinks onSelect={() => setCollectionsOpen(false)} />
+              </ul>
+            </li>
             <li>
               <Link href="/" className="hover-line" aria-current={pathname === "/" ? "page" : undefined}>
                 <span>Studies</span>
               </Link>
-            </li>
-            <li>
-              <details
-                ref={desktopMenu}
-                className="header__collections"
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape" || !event.currentTarget.open) return
-                  event.currentTarget.open = false
-                  event.currentTarget.querySelector("summary")?.focus()
-                }}
-              >
-                <summary className="header__collections-toggle" aria-label="프로젝트 글 메뉴">
-                  <span className="header__burger" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                </summary>
-                <ul className="header__collections-list">
-                  <StudyCollectionLinks onSelect={() => {
-                    if (desktopMenu.current) desktopMenu.current.open = false
-                  }} />
-                </ul>
-              </details>
             </li>
           </ul>
         </nav>

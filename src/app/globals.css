@@ -393,12 +393,11 @@ button {
   place-items: center;
   width: 28px;
   height: 28px;
-  list-style: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-}
-
-.header__collections-toggle::-webkit-details-marker {
-  display: none;
 }
 
 .header__collections-list {
@@ -412,6 +411,22 @@ button {
   list-style: none;
   border: 1px solid var(--color-line);
   background: var(--color-secondary);
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms var(--theme-ease);
+}
+
+.header__collections-list[aria-hidden="false"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__collections-list {
+    transition: none;
+  }
 }
 
 .header__collections-link {
