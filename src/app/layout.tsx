@@ -1,4 +1,6 @@
 import type {Metadata} from "next"
+import {headers} from "next/headers"
+import {getT} from "@/i18n/server"
 import {Inter, Nanum_Myeongjo, Noto_Sans_KR} from "next/font/google"
 import Script from "next/script"
 import {Header} from "@/components/header"
@@ -37,6 +39,7 @@ export const metadata: Metadata = {
   description: site.description,
   alternates: {
     canonical: "/",
+    languages: {ko: "/", en: "/en"},
   },
   openGraph: {
     title: site.title,
@@ -73,7 +76,13 @@ const websiteJsonLd = {
   },
 }
 
-export default function RootLayout({children}: LayoutProps<"/">) {
+export default async function RootLayout({children}: LayoutProps<"/">) {
+  const language = (await headers()).get("x-blog-language") === "en" ? "en" : "ko"
+  const english = language === "en" ? (await getT("common", {lng: "en"})).t : null
+  const navigation = english ? {
+    projects: english("nav.projects"), open: english("nav.open"), close: english("nav.close"),
+    primary: english("nav.primary"), mobile: english("nav.mobile"), reports: english("nav.reports"),
+  } : undefined
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
   const analyticsEnabled =
     process.env.NODE_ENV === "production" &&
@@ -82,7 +91,7 @@ export default function RootLayout({children}: LayoutProps<"/">) {
 
   return (
     <html
-      lang="ko"
+      lang={language}
       className={`${inter.variable} ${kr.variable} ${serifKr.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -90,9 +99,9 @@ export default function RootLayout({children}: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{__html: themeInitScript}} />
       </head>
       <body>
-        <JsonLd data={websiteJsonLd} />
+        <JsonLd data={language === "en" ? {...websiteJsonLd, inLanguage: "en", url: absoluteUrl("/en"), description: english?.("home.description")} : websiteJsonLd} />
         <ThemeProvider>
-          <Header />
+          <Header language={language} navigation={navigation} />
           {children}
           <SanityLive />
         </ThemeProvider>

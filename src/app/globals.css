@@ -2380,3 +2380,22 @@ html.dark .about-intro__photo {
     font-size: 15.5px;
   }
 }
+
+.english-studies {
+  padding-top: 72px;
+}
+
+.english-studies__search {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.english-studies__intro {
+  margin: 0 0 24px;
+  color: var(--color-muted);
+}
+
+.english-studies__search button {
+  padding-inline: 12px;
+  cursor: pointer;
+  color: inherit;
+}

@@ -8,22 +8,28 @@ import {studyCollectionHref, studyCollections} from "@/lib/study-collections"
 import {MailButton} from "./mail-button"
 import {ThemeToggle} from "./theme-toggle"
 
-function StudyCollectionLinks({onSelect, mobile = false}: {onSelect: () => void; mobile?: boolean}) {
+function StudyCollectionLinks({onSelect, mobile = false, basePath, reports}: {onSelect: () => void; mobile?: boolean; basePath: string; reports?: string}) {
   return studyCollections.map(({id, title}) => (
     <li key={id}>
       <Link
-        href={studyCollectionHref(id)}
+        href={basePath ? `${basePath}?project=${id}#studies` : studyCollectionHref(id)}
         className={mobile ? "header__panel-link hover-line" : "header__collections-link"}
         onNavigate={onSelect}
       >
-        <span>{title}</span>
+        <span>{id === "daylight-geo-reports" && reports ? reports : title}</span>
       </Link>
     </li>
   ))
 }
 
-export function Header() {
+type Navigation = {projects: string; open: string; close: string; primary: string; mobile: string; reports: string}
+
+export function Header({language = "ko", navigation}: {language?: "ko" | "en"; navigation?: Navigation}) {
   const pathname = usePathname()
+  const basePath = language === "en" ? "/en" : ""
+  const homeHref = basePath || "/"
+  const englishHref = "/en"
+  const koreanHref = pathname.startsWith("/en/studies/") ? pathname.slice(3) : "/"
   const [open, setOpen] = useState(false)
   const menuId = useId()
   const [collectionsOpen, setCollectionsOpen] = useState(false)
@@ -60,7 +66,7 @@ export function Header() {
           className="header__menu-toggle"
           aria-expanded={open}
           aria-controls={menuId}
-          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          aria-label={open ? navigation?.close ?? "메뉴 닫기" : navigation?.open ?? "메뉴 열기"}
           onClick={() => setOpen((current) => !current)}
         >
           <span className="header__burger" aria-hidden="true">
@@ -70,7 +76,7 @@ export function Header() {
           </span>
         </button>
 
-        <nav className="header__nav header__desktop" aria-label="주요 메뉴">
+        <nav className="header__nav header__desktop" aria-label={navigation?.primary ?? "주요 메뉴"}>
           <ul className="header__list">
             <li
               className="header__collections"
@@ -87,7 +93,7 @@ export function Header() {
                 ref={collectionsToggle}
                 type="button"
                 className="header__collections-toggle"
-                aria-label="프로젝트 글 메뉴"
+                aria-label={navigation?.projects ?? "프로젝트 글 메뉴"}
                 aria-controls={collectionsId}
                 aria-expanded={collectionsOpen}
                 onClick={() => setCollectionsOpen((value) => !value)}
@@ -104,11 +110,11 @@ export function Header() {
                 aria-hidden={!collectionsOpen}
                 inert={!collectionsOpen}
               >
-                <StudyCollectionLinks onSelect={() => setCollectionsOpen(false)} />
+                <StudyCollectionLinks basePath={basePath} reports={navigation?.reports} onSelect={() => setCollectionsOpen(false)} />
               </ul>
             </li>
             <li>
-              <Link href="/" className="hover-line" aria-current={pathname === "/" ? "page" : undefined}>
+              <Link href={homeHref} className="hover-line" aria-current={pathname === homeHref ? "page" : undefined}>
                 <span>Studies</span>
               </Link>
             </li>
@@ -125,6 +131,7 @@ export function Header() {
         </Link>
 
         <div className="header__actions header__desktop">
+          <Link href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</Link>
           <ThemeToggle />
           <MailButton email={site.email} />
         </div>
@@ -136,19 +143,19 @@ export function Header() {
         aria-hidden={!open}
         inert={!open}
       >
-        <nav aria-label="모바일 메뉴">
+        <nav aria-label={navigation?.mobile ?? "모바일 메뉴"}>
           <ul className="header__panel-list">
             <li>
               <Link
-                href="/"
+                href={homeHref}
                 className="header__panel-link hover-line"
-                aria-current={pathname === "/" ? "page" : undefined}
+                aria-current={pathname === homeHref ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 <span>Studies</span>
               </Link>
             </li>
-            <StudyCollectionLinks mobile onSelect={() => setOpen(false)} />
+            <StudyCollectionLinks mobile basePath={basePath} reports={navigation?.reports} onSelect={() => setOpen(false)} />
             <li>
               <Link
                 href="/about"
@@ -163,6 +170,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="header__panel-actions">
+          <Link href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</Link>
           <ThemeToggle />
           <MailButton email={site.email} />
         </div>
@@ -172,7 +180,7 @@ export function Header() {
         <button
           type="button"
           className="header__backdrop"
-          aria-label="메뉴 닫기"
+          aria-label={navigation?.close ?? "메뉴 닫기"}
           onClick={() => setOpen(false)}
         />
       ) : null}

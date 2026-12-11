@@ -1,0 +1,5 @@
+{
+  "nav": {"studies": "Studies", "about": "About", "projects": "Project posts", "open": "Open menu", "close": "Close menu", "primary": "Main navigation", "mobile": "Mobile navigation", "reports": "Daylight GEO Daily Reports"},
+  "home": {"title": "English Studies", "description": "Frontend engineering notes, project write-ups, and reports by Yonghee Kim.", "search": "Search by title", "submit": "Search", "empty": "No posts match your search.", "all": "All posts", "previous": "Previous", "next": "Next"},
+  "post": {"back": "Back to Studies", "korean": "Read in Korean"}
+}

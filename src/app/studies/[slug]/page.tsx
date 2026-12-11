@@ -14,6 +14,7 @@ import {seoImageUrl} from "@/lib/seo-image"
 import {site} from "@/lib/site"
 import {resolveStudySeries} from "@/lib/study-series"
 import {sanityFetch} from "@/sanity/lib/live"
+import {getEnglishPost} from "@/sanity/lib/post-translations"
 import {POST_QUERY, STUDY_SERIES_QUERY} from "@/sanity/queries"
 
 type StudySeo = {
@@ -49,14 +50,13 @@ function studyDescription(post: StudyPost | null) {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params
-  const {data} = await sanityFetch({
-    query: POST_QUERY,
-    params: {slug},
-    stega: false,
-  })
+  const [{data}, english] = await Promise.all([
+    sanityFetch({query: POST_QUERY, params: {slug}, stega: false}),
+    getEnglishPost(slug),
+  ])
   const post = data as StudyPost | null
 
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: post?.seo?.title || post?.title || "Study",
     description: studyDescription(post),
     path: `/studies/${slug}`,
@@ -65,14 +65,18 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     imageUrl: seoImageUrl(post?.seo?.image),
     noIndex: post?.seo?.noIndex === true,
   })
+  if (english && !english.noIndex && post?.seo?.noIndex !== true) {
+    metadata.alternates = {canonical: `/studies/${slug}`, languages: {ko: `/studies/${slug}`, en: `/en/studies/${slug}`}}
+  }
+  return metadata
 }
 
 export default async function StudyPage({params}: Props) {
   const {slug} = await params
-  const {data} = await sanityFetch({
-    query: POST_QUERY,
-    params: {slug},
-  })
+  const [{data}, english] = await Promise.all([
+    sanityFetch({query: POST_QUERY, params: {slug}}),
+    getEnglishPost(slug),
+  ])
   const post = data as StudyPost | null
 
   if (!post?.title) notFound()
@@ -143,6 +147,7 @@ export default async function StudyPage({params}: Props) {
             <Link href="/">← Studies</Link>
           </p>
           <h1 className="project-page__title">{post.title}</h1>
+          {english ? <p><Link href={`/en/studies/${slug}`} hrefLang="en">Read in English</Link></p> : null}
           {post.body?.length ? (
             <div className={bodyClassName}>
               <PortableBody value={post.body} />

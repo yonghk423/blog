@@ -2,6 +2,7 @@ import type {MetadataRoute} from "next"
 import {projectHasIndexPage} from "@/lib/projects"
 import {site} from "@/lib/site"
 import {client} from "@/sanity/lib/client"
+import {listEnglishPosts} from "@/sanity/lib/post-translations"
 import {SITEMAP_QUERY} from "@/sanity/queries"
 
 type SitemapData = {
@@ -16,8 +17,10 @@ type SitemapData = {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.siteUrl
   const staticRoutes: MetadataRoute.Sitemap = [
+    {url: `${base}/en`, alternates: {languages: {ko: base, en: `${base}/en`}}},
     {
       url: base,
+      alternates: {languages: {ko: base, en: `${base}/en`}},
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
@@ -31,10 +34,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   try {
-    const data = await client.fetch<SitemapData>(SITEMAP_QUERY)
+    const [data, english] = await Promise.all([client.fetch<SitemapData>(SITEMAP_QUERY), listEnglishPosts()])
+    const translations = new Map(english.filter((post) => !post.noIndex).map((post) => [post.slug, post]))
+    const languages = (slug: string) => ({ko: `${base}/studies/${slug}`, en: `${base}/en/studies/${slug}`})
+    const englishPosts: MetadataRoute.Sitemap = [...translations.values()].map((post) => ({
+      url: languages(post.slug).en, lastModified: post.updatedAt, alternates: {languages: languages(post.slug)},
+    }))
     const posts = (data.posts ?? []).map((post) => ({
       url: `${base}/studies/${post.slug}`,
       lastModified: new Date(post._updatedAt),
+      ...(translations.has(post.slug) && {alternates: {languages: languages(post.slug)}}),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     }))
@@ -63,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
-    return [...staticRoutes, ...posts, ...projects]
+    return [...staticRoutes, ...posts, ...englishPosts, ...projects]
   } catch (error) {
     console.error("Sitemap generation failed:", error)
     return staticRoutes
