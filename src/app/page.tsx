@@ -1,6 +1,5 @@
-import { SolariBoard } from "@/components/solari-board"
 import { StudiesArchive } from "@/components/studies-archive"
-import { StudiesHeadLettering } from "@/components/studies-head-lettering"
+import { StudiesHero } from "@/components/studies-hero"
 import { studies as fallbackStudies } from "@/lib/site"
 import { mergeStudies, type SanityStudiesPayload } from "@/sanity/lib/studies"
 import { client } from "@/sanity/lib/client"
@@ -14,14 +13,7 @@ export default async function HomePage() {
 
   return (
     <main>
-      <section className="studies-head">
-        <div className="studies-head__contents site-grid">
-          <div className="solari-hero">
-            <SolariBoard />
-          </div>
-          <StudiesHeadLettering />
-        </div>
-      </section>
+      <StudiesHero />
 
       <StudiesArchive studies={published.length ? published : fallbackStudies} />
     </main>

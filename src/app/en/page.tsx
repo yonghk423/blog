@@ -1,5 +1,6 @@
 import type {Metadata} from "next"
 import Link from "next/link"
+import {StudiesHero} from "@/components/studies-hero"
 import {StudiesList} from "@/components/studies-list"
 import {getT} from "@/i18n/server"
 import {normalizeFields} from "@/lib/fields"
@@ -51,14 +52,14 @@ export default async function EnglishHome({searchParams}: PageProps<"/en">) {
   }
 
   return (
-    <main className="english-studies">
+    <main>
+      <StudiesHero />
       <section id="studies" aria-label={t("home.title")} className="studies-lists">
         <div className="studies-collection">
           <h1>{collection?.id === "daylight-geo-reports" ? t("nav.reports") : collection?.title ?? t("home.title")}</h1>
           {collection && <Link href="/en">{t("home.all")}</Link>}
         </div>
-        {!collection && <p className="english-studies__intro">{t("home.description")}</p>}
-        <form className="studies-filters english-studies__search" action="/en" role="search">
+        <form className="studies-filters english-studies__search" action="/en#studies" role="search">
           {collection && <input name="project" type="hidden" value={collection.id} />}
           <input aria-label={t("home.search")} name="q" type="search" placeholder={t("home.search")} defaultValue={search} maxLength={120} />
           <button type="submit">{t("home.submit")}</button>
