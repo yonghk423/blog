@@ -3,7 +3,7 @@
 import Link from "next/link"
 import {useEffect, useRef, type ComponentProps} from "react"
 
-type Filters = {q: string; field: string; year: string}
+type Filters = {project: string; q: string; field: string; year: string}
 
 function updateLocation(href: string, replace = false) {
   const url = new URL(href, window.location.href).href
@@ -58,6 +58,7 @@ export function StudiesFilters({filters, fields, years}: {filters: Filters; fiel
       aria-label="글 검색 및 필터"
       className="studies-filters"
     >
+      <input type="hidden" name="project" value={filters.project} />
       <div className="studies-filters__query">
         <label htmlFor="studies-query" className="sr-only">제목 검색</label>
         <span className="studies-filters__search-icon" aria-hidden="true" />

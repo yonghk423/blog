@@ -2,18 +2,35 @@
 
 import Link from "next/link"
 import {usePathname} from "next/navigation"
-import {useEffect, useId, useState} from "react"
+import {useEffect, useId, useRef, useState} from "react"
 import {site} from "@/lib/site"
+import {studyCollectionHref, studyCollections} from "@/lib/study-collections"
 import {MailButton} from "./mail-button"
 import {ThemeToggle} from "./theme-toggle"
+
+function StudyCollectionLinks({onSelect, mobile = false}: {onSelect: () => void; mobile?: boolean}) {
+  return studyCollections.map(({id, title}) => (
+    <li key={id}>
+      <Link
+        href={studyCollectionHref(id)}
+        className={mobile ? "header__panel-link hover-line" : "header__collections-link"}
+        onNavigate={onSelect}
+      >
+        <span>{title}</span>
+      </Link>
+    </li>
+  ))
+}
 
 export function Header() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const menuId = useId()
+  const desktopMenu = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
     setOpen(false)
+    if (desktopMenu.current) desktopMenu.current.open = false
   }, [pathname])
 
   useEffect(() => {
@@ -58,6 +75,33 @@ export function Header() {
                 <span>Studies</span>
               </Link>
             </li>
+            <li>
+              <details
+                ref={desktopMenu}
+                className="header__collections"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !event.currentTarget.open) return
+                  event.currentTarget.open = false
+                  event.currentTarget.querySelector("summary")?.focus()
+                }}
+              >
+                <summary className="header__collections-toggle" aria-label="프로젝트 글 메뉴">
+                  <span className="header__burger" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </summary>
+                <ul className="header__collections-list">
+                  <StudyCollectionLinks onSelect={() => {
+                    if (desktopMenu.current) desktopMenu.current.open = false
+                  }} />
+                </ul>
+              </details>
+            </li>
           </ul>
         </nav>
 
@@ -94,6 +138,7 @@ export function Header() {
                 <span>Studies</span>
               </Link>
             </li>
+            <StudyCollectionLinks mobile onSelect={() => setOpen(false)} />
             <li>
               <Link
                 href="/about"
