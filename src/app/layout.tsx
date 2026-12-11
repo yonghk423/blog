@@ -1,5 +1,6 @@
 import type {Metadata} from "next"
 import {Inter, Nanum_Myeongjo, Noto_Sans_KR} from "next/font/google"
+import Script from "next/script"
 import {Header} from "@/components/header"
 import {JsonLd} from "@/components/json-ld"
 import {ThemeProvider} from "@/components/theme-provider"
@@ -73,6 +74,12 @@ const websiteJsonLd = {
 }
 
 export default function RootLayout({children}: LayoutProps<"/">) {
+  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
+  const analyticsEnabled =
+    process.env.NODE_ENV === "production" &&
+    measurementId &&
+    /^G-[A-Z0-9]+$/.test(measurementId)
+
   return (
     <html
       lang="ko"
@@ -89,6 +96,19 @@ export default function RootLayout({children}: LayoutProps<"/">) {
           {children}
           <SanityLive />
         </ThemeProvider>
+        {analyticsEnabled ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} />
+            <Script id="google-analytics">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){window.dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', ${JSON.stringify(measurementId)});
+              `}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   )
