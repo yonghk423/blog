@@ -42,7 +42,7 @@ export default async function EnglishStudy({params}: Props) {
         <article className="project-page">
           <p className="project-page__back"><Link href="/en">← {t("post.back")}</Link></p>
           <h1 className="project-page__title">{post.title}</h1>
-          <p><Link href={`/studies/${slug}`} hrefLang="ko">{t("post.korean")}</Link></p>
+          <p><a href={`/studies/${slug}`} hrefLang="ko">{t("post.korean")}</a></p>
           <div className="project-page__body"><PortableBody value={post.body} /></div>
         </article>
       </div>

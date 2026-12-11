@@ -28,6 +28,7 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
   const pathname = usePathname()
   const basePath = language === "en" ? "/en" : ""
   const homeHref = basePath || "/"
+  const AboutLink = language === "en" ? "a" : Link
   const englishHref = "/en"
   const koreanHref = pathname.startsWith("/en/studies/") ? pathname.slice(3) : "/"
   const [open, setOpen] = useState(false)
@@ -121,18 +122,18 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
           </ul>
         </nav>
 
-        <Link
+        <AboutLink
           href="/about"
           className="header__about header__desktop hover-line"
           aria-current={pathname === "/about" ? "page" : undefined}
         >
           <span>About</span>
           <span className="arrow">→</span>
-        </Link>
+        </AboutLink>
 
         <div className="header__actions header__desktop">
-          <Link href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</Link>
-          <ThemeToggle />
+          <a href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</a>
+          <ThemeToggle language={language} />
           <MailButton email={site.email} />
         </div>
       </div>
@@ -157,7 +158,7 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
             </li>
             <StudyCollectionLinks mobile basePath={basePath} reports={navigation?.reports} onSelect={() => setOpen(false)} />
             <li>
-              <Link
+              <AboutLink
                 href="/about"
                 className="header__panel-link hover-line"
                 aria-current={pathname === "/about" ? "page" : undefined}
@@ -165,13 +166,13 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
               >
                 <span>About</span>
                 <span className="arrow">→</span>
-              </Link>
+              </AboutLink>
             </li>
           </ul>
         </nav>
         <div className="header__panel-actions">
-          <Link href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</Link>
-          <ThemeToggle />
+          <a href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</a>
+          <ThemeToggle language={language} />
           <MailButton email={site.email} />
         </div>
       </div>

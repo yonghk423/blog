@@ -147,7 +147,7 @@ export default async function StudyPage({params}: Props) {
             <Link href="/">← Studies</Link>
           </p>
           <h1 className="project-page__title">{post.title}</h1>
-          {english ? <p><Link href={`/en/studies/${slug}`} hrefLang="en">Read in English</Link></p> : null}
+          {english ? <p><a href={`/en/studies/${slug}`} hrefLang="en">Read in English</a></p> : null}
           {post.body?.length ? (
             <div className={bodyClassName}>
               <PortableBody value={post.body} />
