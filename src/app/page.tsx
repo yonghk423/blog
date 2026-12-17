@@ -1,3 +1,4 @@
+import { DaylightBanner } from "@/components/daylight-banner"
 import { StudiesArchive } from "@/components/studies-archive"
 import { StudiesHero } from "@/components/studies-hero"
 import { studies as fallbackStudies } from "@/lib/site"
@@ -14,6 +15,7 @@ export default async function HomePage() {
   return (
     <main>
       <StudiesHero />
+      <DaylightBanner locale="ko" />
 
       <StudiesArchive studies={published.length ? published : fallbackStudies} />
     </main>

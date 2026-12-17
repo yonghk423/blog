@@ -1,3 +1,4 @@
+import { DaylightBanner } from "@/components/daylight-banner"
 import type {Metadata} from "next"
 import Link from "next/link"
 import {StudiesHero} from "@/components/studies-hero"
@@ -54,6 +55,7 @@ export default async function EnglishHome({searchParams}: PageProps<"/en">) {
   return (
     <main>
       <StudiesHero />
+      <DaylightBanner locale="en" />
       <section id="studies" aria-label={t("home.title")} className="studies-lists">
         <div className="studies-collection">
           <h1>{collection?.id === "daylight-geo-reports" ? t("nav.reports") : collection?.title ?? t("home.title")}</h1>

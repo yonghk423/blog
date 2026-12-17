@@ -1,0 +1,97 @@
+.banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  width: min(1320px, 100% - 2 * var(--grid-pad));
+  margin: 0 auto clamp(2rem, 4vw, 4rem);
+  border-radius: 1.2rem;
+  background: linear-gradient(110deg, #fff1f3, #edbdcb);
+  color: #241f20;
+  word-break: keep-all;
+}
+
+.copy {
+  padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.25rem, 4vw, 4rem);
+}
+
+.headline {
+  margin-top: 1rem;
+  font-size: clamp(1.5rem, 2.7vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.caption {
+  margin: .65rem 0 1.25rem;
+  color: #59494e;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: .125rem;
+  border-radius: 2rem;
+  padding: .5rem .875rem;
+  background: #241f20;
+  color: white;
+}
+
+.actions a:hover { opacity: .85; }
+.actions a:focus-visible { outline: 2px solid #241f20; outline-offset: 4px; }
+.qr { border-radius: .5rem; overflow: hidden; }
+
+.art {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  position: relative;
+  min-height: clamp(14rem, 23vw, 20rem);
+  margin-right: 5%;
+}
+
+.art span {
+  position: absolute;
+  overflow: hidden;
+  top: 2rem;
+  width: 32%;
+  aspect-ratio: 144 / 306;
+  border-radius: 13% / 6.2%;
+  box-shadow: 0 8px 20px #46273324;
+}
+
+.art img {
+  position: absolute;
+  width: 121%;
+  max-width: none;
+  height: auto;
+  left: -10.5%;
+  top: -20.25%;
+}
+
+.art span:first-child { top: 22%; left: 5%; transform: rotate(-10deg); }
+.art span:nth-child(2) { z-index: 1; width: 35%; }
+.art span:last-child { top: 19%; right: 5%; transform: rotate(10deg); }
+
+@media (width < 62rem) {
+  .qr { display: none; }
+}
+
+@media (width < 46rem) {
+  .banner { grid-template-columns: minmax(0, 1fr); }
+  .art { margin: 0 auto; width: min(96%, 28rem); min-height: min(49vw, 15rem); }
+  .art span:nth-child(2) { top: .25rem; }
+}
