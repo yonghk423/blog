@@ -1,5 +1,5 @@
 import type {MetadataRoute} from "next"
-import {projectHasIndexPage} from "@/lib/projects"
+import {worklistChapter, projectHasIndexPage} from "@/lib/projects"
 import {site} from "@/lib/site"
 import {client} from "@/sanity/lib/client"
 import {listEnglishPosts} from "@/sanity/lib/post-translations"
@@ -17,6 +17,7 @@ type SitemapData = {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.siteUrl
   const staticRoutes: MetadataRoute.Sitemap = [
+    {url: `${base}/projects/worklist/${worklistChapter.slug}`, changeFrequency: "monthly", priority: 0.6},
     {url: `${base}/en`, alternates: {languages: {ko: base, en: `${base}/en`}}},
     {
       url: base,
@@ -50,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const projects: MetadataRoute.Sitemap = []
     for (const project of data.projects ?? []) {
-      if (!project.slug) continue
+      if (!project.slug || project.slug === "worklist") continue
 
       if (projectHasIndexPage(project.slug)) {
         projects.push({

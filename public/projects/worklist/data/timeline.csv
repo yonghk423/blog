@@ -1,0 +1,172 @@
+trace,click,elapsed_ms,event,field,previous,next,changed_fields,caller
+A2.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A2.json,second,0.4,notify,,,,['selectedSeriesIndex'],
+A2.json,second,8.1,commit,,,,,
+A2.json,second,8.2,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A2.json,second,8.6,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A2.json,second,8.6,notify,,,,['selectedTransaction'],
+A2.json,second,8.6,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+A2.json,second,15.6,commit,,,,,
+A2.json,second,16.1,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A2.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A2.json,first,0.2,notify,,,,['selectedSeriesIndex'],
+A2.json,first,12.2,commit,,,,,
+A2.json,first,13.0,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A2.json,first,14.3,skip,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A2.json,first,14.3,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+A3.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A3.json,second,0.4,notify,,,,['selectedSeriesIndex'],
+A3.json,second,14.3,commit,,,,,
+A3.json,second,14.4,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A3.json,second,14.8,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A3.json,second,14.8,notify,,,,['selectedTransaction'],
+A3.json,second,14.9,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+A3.json,second,22.9,commit,,,,,
+A3.json,second,23.4,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A3.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A3.json,first,0.0,notify,,,,['selectedSeriesIndex'],
+A3.json,first,11.0,commit,,,,,
+A3.json,first,11.3,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A3.json,first,11.8,skip,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A3.json,first,11.8,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+A8.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A8.json,second,2.3,notify,,,,['selectedSeriesIndex'],
+A8.json,second,29.1,commit,,,,,
+A8.json,second,29.6,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A8.json,second,30.6,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A8.json,second,30.8,notify,,,,['selectedTransaction'],
+A8.json,second,30.9,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+A8.json,second,45.2,commit,,,,,
+A8.json,second,45.9,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A8.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+A8.json,first,0.2,notify,,,,['selectedSeriesIndex'],
+A8.json,first,16.4,commit,,,,,
+A8.json,first,16.9,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+A8.json,first,19.2,skip,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+A8.json,first,19.2,skip,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B0.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B0.json,second,0.4,notify,,,,['selectedSeriesIndex'],
+B0.json,second,20.9,commit,,,,,
+B0.json,second,21.6,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B0.json,second,21.9,notify,,,,[],
+B0.json,second,22.7,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B0.json,second,22.9,notify,,,,['selectedTransaction'],
+B0.json,second,23.1,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B0.json,second,23.2,notify,,,,[],
+B0.json,second,39.5,commit,,,,,
+B0.json,second,40.5,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B0.json,second,40.6,notify,,,,[],
+B0.json,second,53.8,commit,,,,,
+B0.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B0.json,first,0.0,notify,,,,['selectedSeriesIndex'],
+B0.json,first,9.4,commit,,,,,
+B0.json,first,9.8,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B0.json,first,10.0,notify,,,,[],
+B0.json,first,11.8,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B0.json,first,11.9,notify,,,,[],
+B0.json,first,11.9,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B0.json,first,11.9,notify,,,,[],
+B0.json,first,23.1,commit,,,,,
+B5.json,second,0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B5.json,second,0.2,notify,,,,['selectedSeriesIndex'],
+B5.json,second,7.1,commit,,,,,
+B5.json,second,7.2,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B5.json,second,7.3,notify,,,,[],
+B5.json,second,7.6,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B5.json,second,7.6,notify,,,,['selectedTransaction'],
+B5.json,second,7.6,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B5.json,second,7.6,notify,,,,[],
+B5.json,second,14.5,commit,,,,,
+B5.json,second,14.9,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B5.json,second,14.9,notify,,,,[],
+B5.json,second,21.6,commit,,,,,
+B5.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B5.json,first,0.0,notify,,,,['selectedSeriesIndex'],
+B5.json,first,6.8,commit,,,,,
+B5.json,first,7.0,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B5.json,first,7.0,notify,,,,[],
+B5.json,first,7.5,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B5.json,first,7.5,notify,,,,[],
+B5.json,first,7.6,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B5.json,first,7.6,notify,,,,[],
+B5.json,first,16.8,commit,,,,,
+B7.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B7.json,second,0.3,notify,,,,['selectedSeriesIndex'],
+B7.json,second,11.3,commit,,,,,
+B7.json,second,11.7,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B7.json,second,12.0,notify,,,,[],
+B7.json,second,12.7,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B7.json,second,12.8,notify,,,,['selectedTransaction'],
+B7.json,second,12.9,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B7.json,second,13.0,notify,,,,[],
+B7.json,second,24.3,commit,,,,,
+B7.json,second,24.9,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B7.json,second,25.0,notify,,,,[],
+B7.json,second,39.6,commit,,,,,
+B7.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+B7.json,first,0.1,notify,,,,['selectedSeriesIndex'],
+B7.json,first,6.9,commit,,,,,
+B7.json,first,7.2,set,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+B7.json,first,7.3,notify,,,,[],
+B7.json,first,7.7,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+B7.json,first,7.8,notify,,,,[],
+B7.json,first,7.8,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+B7.json,first,7.8,notify,,,,[],
+B7.json,first,20.2,commit,,,,,
+O1.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O1.json,second,1.0,notify,,,,['selectedSeriesIndex'],
+O1.json,second,14.5,commit,,,,,
+O1.json,second,14.7,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O1.json,second,15.1,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O1.json,second,15.2,notify,,,,['selectedTransaction'],
+O1.json,second,15.2,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O1.json,second,15.3,notify,,,,[],
+O1.json,second,28.5,commit,,,,,
+O1.json,second,28.9,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O1.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O1.json,first,0.1,notify,,,,['selectedSeriesIndex'],
+O1.json,first,9.1,commit,,,,,
+O1.json,first,9.5,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O1.json,first,10.1,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O1.json,first,10.2,notify,,,,[],
+O1.json,first,10.2,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O1.json,first,10.2,notify,,,,[],
+O1.json,first,23.0,commit,,,,,
+O4.json,second,0.0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O4.json,second,0.3,notify,,,,['selectedSeriesIndex'],
+O4.json,second,10.4,commit,,,,,
+O4.json,second,10.7,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O4.json,second,11.2,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O4.json,second,11.3,notify,,,,['selectedTransaction'],
+O4.json,second,11.4,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O4.json,second,11.4,notify,,,,[],
+O4.json,second,18.5,commit,,,,,
+O4.json,second,19.1,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O4.json,first,0.0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O4.json,first,0.1,notify,,,,['selectedSeriesIndex'],
+O4.json,first,9.0,commit,,,,,
+O4.json,first,9.5,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O4.json,first,10.1,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O4.json,first,10.1,notify,,,,[],
+O4.json,first,10.1,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O4.json,first,10.1,notify,,,,[],
+O4.json,first,16.9,commit,,,,,
+O6.json,second,0,set,selectedSeriesIndex,0,1,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O6.json,second,0.3,notify,,,,['selectedSeriesIndex'],
+O6.json,second,9.6,commit,,,,,
+O6.json,second,9.8,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O6.json,second,10.2,set,selectedTransaction,object,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O6.json,second,10.2,notify,,,,['selectedTransaction'],
+O6.json,second,10.3,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O6.json,second,10.3,notify,,,,[],
+O6.json,second,19.2,commit,,,,,
+O6.json,second,19.7,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O6.json,first,0,set,selectedSeriesIndex,1,0,,    at onClick (http://127.0.0.1:4299/web/src/features/Worklist/components/SeriesListTable.tsx:172:37)
+O6.json,first,0.1,notify,,,,['selectedSeriesIndex'],
+O6.json,first,7.3,commit,,,,,
+O6.json,first,7.6,skip,outputIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/SidePanelImage.tsx:83:9
+O6.json,first,8.2,set,selectedTransaction,None,None,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:63:9
+O6.json,first,8.2,notify,,,,[],
+O6.json,first,8.3,set,selectedIndex,0,0,,    at http://127.0.0.1:4299/web/src/features/Worklist/components/WorklistSidePanel.tsx:64:9
+O6.json,first,8.3,notify,,,,[],
+O6.json,first,14.4,commit,,,,,

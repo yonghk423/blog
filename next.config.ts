@@ -25,12 +25,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/projects/worklist",
-        destination: "/projects/worklist/part1",
+        destination: "/projects/worklist/automatic-refresh-inp",
         permanent: true,
       },
       {
         source: "/projects/worklist/overview",
-        destination: "/projects/worklist/part1",
+        destination: "/projects/worklist/automatic-refresh-inp",
         permanent: true,
       },
       {
