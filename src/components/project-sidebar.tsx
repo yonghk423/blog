@@ -3,7 +3,7 @@
 import Link from "next/link"
 import {useEffect, useState} from "react"
 import {MobileSidebar} from "@/components/mobile-sidebar"
-import {worklistChapter, projectHasIndexPage} from "@/lib/projects"
+import {worklistChapters, projectHasIndexPage} from "@/lib/projects"
 
 export type ProjectNavChapter = {
   _key: string
@@ -51,7 +51,7 @@ export function ProjectSidebar({
             {projects.map((project) => {
               if (!project.slug || !project.title) return null
 
-              const chapters = project.slug === "worklist" ? [worklistChapter] :
+              const chapters = project.slug === "worklist" ? worklistChapters :
                 project.chapters?.filter((chapter) => chapter.slug && chapter.title) ?? []
               const isOpen = openSlug === project.slug
               const isActive = activeSlug === project.slug
