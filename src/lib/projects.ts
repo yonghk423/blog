@@ -12,9 +12,17 @@ export const dicomImportChapter = {
   externalUrl: null,
 }
 
+export const aiRegressionTestingChapter = {
+  _key: "ai-regression-testing",
+  slug: "ai-regression-testing",
+  title: "핵심 AI 처리 규칙의 회귀 테스트 자동화",
+  externalUrl: null,
+}
+
 export const worklistChapters = [
   dicomImportChapter,
   {...worklistChapter, title: "검사 목록 자동 갱신과 클릭 지연 개선"},
+  aiRegressionTestingChapter,
 ]
 
 /** Projects whose title is a label only; chapters are the entry points. */

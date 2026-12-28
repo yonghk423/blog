@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/projects/viewer/ai-regression-testing",
+        destination: "/projects/worklist/ai-regression-testing",
+        permanent: true,
+      },
+      {
         source: "/projects/viewer",
         destination: "/projects/viewer/part1",
         permanent: true,

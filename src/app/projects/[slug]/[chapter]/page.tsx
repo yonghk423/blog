@@ -1,7 +1,7 @@
 import type {Metadata} from "next"
 import Link from "next/link"
 import {notFound, redirect} from "next/navigation"
-import {worklistChapter, projectHasIndexPage} from "@/lib/projects"
+import {aiRegressionTestingChapter, worklistChapter, projectHasIndexPage} from "@/lib/projects"
 import {pageMetadata, truncateDescription} from "@/lib/seo"
 import {seoImageUrl} from "@/lib/seo-image"
 import {stegaClean, type PortableTextBlock} from "next-sanity"
@@ -41,7 +41,9 @@ type Props = {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug, chapter: chapterSlug} = await params
-  if (slug === "worklist") redirect(`/projects/worklist/${worklistChapter.slug}`)
+  if (slug === "worklist" && chapterSlug !== aiRegressionTestingChapter.slug) {
+    redirect(`/projects/worklist/${worklistChapter.slug}`)
+  }
   const {data} = await sanityFetch({
     query: PROJECT_CHAPTER_QUERY,
     params: {slug, chapter: chapterSlug},
@@ -68,7 +70,9 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function ProjectChapterPage({params}: Props) {
   const {slug, chapter: chapterSlug} = await params
-  if (slug === "worklist") redirect(`/projects/worklist/${worklistChapter.slug}`)
+  if (slug === "worklist" && chapterSlug !== aiRegressionTestingChapter.slug) {
+    redirect(`/projects/worklist/${worklistChapter.slug}`)
+  }
   const [{data}, {data: nav}] = await Promise.all([
     sanityFetch({
       query: PROJECT_CHAPTER_QUERY,
