@@ -10,27 +10,57 @@ const metrics = [
   {
     name: "첫 진행 표시",
     unit: "ms",
-    caption: "파일 입력부터 유효 파일 수가 0에서 처음 바뀔 때까지 걸린 시간이다.",
+    caption: "재측정 · 파일 입력부터 유효 파일 수가 0에서 처음 바뀔 때까지 걸린 시간이다.",
     runs: [
-      [12.1, 14, 13.4, 21.7, 12.8, 18.3],
-      [101.9, 103.6, 102.1, 103.5, 102.3, 103.1],
-      [21.2, 12.2, 9.8, 11.2, 8.9, 10.1],
+      [10.6, 11.6, 13.3, 12.6, 11.8, 10.9],
+      [101.8, 101.8, 101.9, 101.8, 101.9, 101.9],
+      [9.5, 9.9, 9.6, 8.9, 9.6, 9.3],
     ],
   },
   {
     name: "목록 생성",
     unit: "ms",
-    caption: "42개 시리즈가 모두 표에 들어온 시점을 쟀다. 썸네일 로딩과 전송은 제외했다.",
+    caption: "재측정 · 42개 시리즈가 모두 표에 들어올 때까지 쟀다.",
     runs: [
-      [10735.2, 8809.6, 8158.5, 7988.9, 7825.2, 7182.6],
-      [5538.1, 3343.5, 3331.9, 3446.8, 2443.1, 3243.9],
-      [3674.9, 2897.8, 2658.9, 3036.5, 2324.3, 2147.1],
+      [5874.5, 5649.6, 5701.9, 5725.5, 5776.4, 5845.0],
+      [1698.5, 1620.6, 1653.4, 1717.2, 1932.0, 1662.2],
+      [1561.7, 1692.6, 1705.5, 1671.8, 1672.8, 1752.2],
+    ],
+  },
+  {
+    name: "Chrome CPU",
+    unit: "%",
+    caption: "재측정 · 테스트용 Chrome의 평균 CPU 사용률이다. 논리 코어 11개 전체를 100%로 두었다.",
+    runs: [
+      [17.4, 17.7, 17.3, 17.6, 17.7, 17.5],
+      [30.8, 28.9, 29.5, 28.6, 28.6, 28.3],
+      [28.9, 29.5, 28.6, 29.6, 29.8, 30.1],
+    ],
+  },
+  {
+    name: "최대 RSS",
+    unit: "MiB",
+    caption: "재측정 · 각 시점의 Chrome 프로세스별 상주 메모리 합 중 최댓값이다. 공유 영역이 중복될 수 있다.",
+    runs: [
+      [2003.0, 1913.0, 1977.0, 1814.0, 1984.0, 1826.0],
+      [1615.0, 1810.0, 1649.0, 1597.0, 1550.0, 1686.0],
+      [1719.0, 1708.0, 1587.0, 1416.0, 1677.0, 1724.0],
+    ],
+  },
+  {
+    name: "가용 메모리",
+    unit: "MiB",
+    caption: "재측정 · 실행 중 시스템 전체의 가용 메모리가 가장 적었던 순간의 값이다.",
+    runs: [
+      [3125.0, 3096.0, 2858.0, 2958.0, 3393.0, 3008.0],
+      [4097.0, 4052.0, 4000.0, 3774.0, 3810.0, 3884.0],
+      [4000.0, 3865.0, 3720.0, 3899.0, 4043.0, 3844.0],
     ],
   },
   {
     name: "전체 커밋",
     unit: "회",
-    caption: "React Profiler에서 가져오기 중에 기록한 전체 커밋 수다.",
+    caption: "직전 실험 · React Profiler에서 가져오기 중에 기록한 전체 커밋 수다.",
     runs: [
       [4851, 4877, 4854, 4807, 4883, 4862],
       [42, 57, 42, 42, 58, 49],
@@ -40,7 +70,7 @@ const metrics = [
   {
     name: "Header",
     unit: "회",
-    caption: "전체 커밋 중 Header가 렌더링에 참여한 커밋만 세었다.",
+    caption: "직전 실험 · 전체 커밋 중 Header가 렌더링에 참여한 커밋만 세었다.",
     runs: [
       [4746, 4746, 4746, 4746, 4746, 4746],
       [3, 3, 3, 3, 3, 3],
@@ -48,6 +78,13 @@ const metrics = [
     ],
   },
 ]
+
+const initialLists = [5709.3, 1753.75, null]
+const previousLists = [
+      [10735.2, 8809.6, 8158.5, 7988.9, 7825.2, 7182.6],
+      [5538.1, 3343.5, 3331.9, 3446.8, 2443.1, 3243.9],
+      [3674.9, 2897.8, 2658.9, 3036.5, 2324.3, 2147.1],
+    ]
 
 function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b)
@@ -62,7 +99,8 @@ export function ImportComparison() {
   const [round, setRound] = useState(0)
   const metric = metrics[index]
   const values = metric.runs.map((row) => round ? row[round - 1] : median(row))
-  const max = Math.max(...values)
+  const history = metric.name === "목록 생성" && !round
+  const max = Math.max(...values, ...(history ? previousLists.map(median) : []))
   const delta = values[2] - values[1]
   const display = (value: number) => number.format(value) + metric.unit
 
@@ -83,13 +121,29 @@ export function ImportComparison() {
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className={styles.summary}>
-          <span>1차 개선 → 추가 개선</span>
+          <span>{metric.unit === "회" ? "직전 실험" : "재측정"} · 1차 개선 → 추가 개선</span>
           <strong>{delta === 0 ? display(values[2]) + " 유지" :
-            display(Math.abs(delta)) + (delta < 0 ? " 감소" : " 증가")}</strong>
+            number.format(Math.abs(delta)) + (metric.unit === "%" ? "%p" : metric.unit) + (delta < 0 ? " 감소" : " 증가")}</strong>
         </div>
+        {history && <small>목록 생성 중앙값 · 최초 4회 / 직전 6회 / 재측정 6회</small>}
         {versions.map((name, i) => (
           <div key={name} className={styles.row}>
-            <span>{name}</span>
+            {history && <strong style={{gridColumn: "1 / -1"}}>{name}</strong>}
+            <span>{history ? "최초" : name}</span>
+            {history && (
+              <>
+                <span className={styles.track} aria-hidden="true">
+                  <span style={{width: (((initialLists[i] ?? 0) / max) * 100) + "%"}} />
+                </span>
+                <b>{initialLists[i] === null ? "미측정" : display(initialLists[i])}</b>
+                <span>직전</span>
+                <span className={styles.track} aria-hidden="true">
+                  <span style={{width: (median(previousLists[i]) / max * 100) + "%"}} />
+                </span>
+                <b>{display(median(previousLists[i]))}</b>
+                <span>재측정</span>
+              </>
+            )}
             <span aria-hidden="true" className={styles.track}>
               <span style={{width: (values[i] / max * 100) + "%"}} />
             </span>
