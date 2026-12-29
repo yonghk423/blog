@@ -10,7 +10,7 @@ const metrics = [
   {
     name: "첫 진행 표시",
     unit: "ms",
-    caption: "재측정 · 파일 입력부터 유효 파일 수가 0에서 처음 바뀔 때까지 걸린 시간이다.",
+    caption: "파일을 입력한 뒤 유효 파일 수가 0에서 처음 바뀔 때까지 걸린 시간이다.",
     runs: [
       [10.6, 11.6, 13.3, 12.6, 11.8, 10.9],
       [101.8, 101.8, 101.9, 101.8, 101.9, 101.9],
@@ -20,7 +20,7 @@ const metrics = [
   {
     name: "목록 생성",
     unit: "ms",
-    caption: "재측정 · 42개 시리즈가 모두 표에 들어올 때까지 쟀다.",
+    caption: "파일을 입력한 뒤 42개 시리즈가 모두 목록에 추가될 때까지 걸린 시간이다.",
     runs: [
       [5874.5, 5649.6, 5701.9, 5725.5, 5776.4, 5845.0],
       [1698.5, 1620.6, 1653.4, 1717.2, 1932.0, 1662.2],
@@ -30,7 +30,7 @@ const metrics = [
   {
     name: "CPU 사용률",
     unit: "%",
-    caption: "재측정 · 테스트용 Chrome의 평균 CPU 사용률이다. 논리 코어 11개 전체를 100%로 두었다.",
+    caption: "Chrome과 하위 프로세스의 평균 CPU 사용률이다. 논리 코어 11개를 모두 사용하면 100%다.",
     runs: [
       [17.4, 17.7, 17.3, 17.6, 17.7, 17.5],
       [30.8, 28.9, 29.5, 28.6, 28.6, 28.3],
@@ -40,7 +40,7 @@ const metrics = [
   {
     name: "CPU 시간 추정",
     unit: "초",
-    caption: "재측정 · 관측 구간의 평균 사용률을 목록 생성 전체 시간에 적용한 추정치다. 여러 코어에서 쓴 시간을 합산했다.",
+    caption: "평균 사용 코어 수에 목록 생성 시간을 곱해 각 실행의 CPU 시간을 추정했다.",
     runs: [
       [11.2376498, 10.9782454, 10.8572553, 11.0617536, 11.252546, 11.2769716],
       [5.7494225, 5.152802, 5.3697475, 5.400274, 6.0886884, 5.1722061],
@@ -50,7 +50,7 @@ const metrics = [
   {
     name: "최대 RSS",
     unit: "MiB",
-    caption: "재측정 · 각 시점의 Chrome 프로세스별 상주 메모리 합 중 최댓값이다. 공유 영역이 중복될 수 있다.",
+    caption: "측정 시점마다 Chrome 프로세스의 상주 메모리를 합산해 가장 큰 값을 골랐다.",
     runs: [
       [2003.0, 1913.0, 1977.0, 1814.0, 1984.0, 1826.0],
       [1615.0, 1810.0, 1649.0, 1597.0, 1550.0, 1686.0],
@@ -58,9 +58,9 @@ const metrics = [
     ],
   },
   {
-    name: "가용 메모리",
+    name: "최소 가용 메모리",
     unit: "MiB",
-    caption: "재측정 · 실행 중 시스템 전체의 가용 메모리가 가장 적었던 순간의 값이다.",
+    caption: "작업 중 시스템에서 사용할 수 있는 메모리가 가장 적었을 때의 값이다.",
     runs: [
       [3125.0, 3096.0, 2858.0, 2958.0, 3393.0, 3008.0],
       [4097.0, 4052.0, 4000.0, 3774.0, 3810.0, 3884.0],
@@ -70,7 +70,7 @@ const metrics = [
   {
     name: "전체 커밋",
     unit: "회",
-    caption: "직전 실험 · React Profiler에서 가져오기 중에 기록한 전체 커밋 수다.",
+    caption: "파일을 가져오는 동안 React Profiler에 기록된 전체 커밋 수다.",
     runs: [
       [4851, 4877, 4854, 4807, 4883, 4862],
       [42, 57, 42, 42, 58, 49],
@@ -80,7 +80,7 @@ const metrics = [
   {
     name: "Header",
     unit: "회",
-    caption: "직전 실험 · 전체 커밋 중 Header가 렌더링에 참여한 커밋만 세었다.",
+    caption: "전체 커밋 중 Header가 렌더링된 커밋만 세었다.",
     runs: [
       [4746, 4746, 4746, 4746, 4746, 4746],
       [3, 3, 3, 3, 3, 3],
@@ -121,7 +121,7 @@ function Summary() {
     <section id="import" className={`${styles.figure} ${styles.main}`} aria-labelledby="step-8">
       <div className={styles.headline}>
         <h2 id="step-8">개선 전후 성능 비교</h2>
-        <span>4,743개 파일 · 42개 시리즈 · 각 6회 중앙값</span>
+        <span>파일 4,743개 · 시리즈 42개 · 버전별 6회 중앙값</span>
       </div>
       <div className={styles.highlights}>
         {highlights.map(({metric, label, precision}) => {
@@ -147,7 +147,7 @@ function Summary() {
           )
         })}
       </div>
-      <p>막대 길이는 개선 전을 100%로 잡았다. 목록 생성 시간은 일반 빌드에서 측정했다. React Profiler에서는 전체 커밋 수와 그중 Header가 렌더링된 커밋 수를 따로 셌다.</p>
+      <p>각 그래프에서 개선 전 막대의 길이를 100%로 잡았다. 소요 시간은 일반 빌드에서 다시 측정했고, 커밋 수는 별도의 프로파일링 빌드에서 집계했다.</p>
     </section>
   )
 }
@@ -179,30 +179,30 @@ function Details({id, items}: {id: string; items: Metric[]}) {
           ))}
         </div>
         <select aria-label="측정 회차" value={round} onChange={(event) => setRound(Number(event.target.value))}>
-          <option value={0}>6회 중앙값</option>
+          <option value={0}>{metric === list ? "실험별 중앙값" : "6회 중앙값"}</option>
           {metric.runs[0].map((_, i) => <option key={i} value={i + 1}>{i + 1}회차</option>)}
         </select>
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className={styles.summary}>
-          <span>{metric === header || metric === commits ? "직전 실험" : "재측정"} · 개선 전 → 최종</span>
+          <span>{metric === header || metric === commits ? "세 버전 비교" : "재측정"} · 개선 전 → 최종</span>
           <strong>{estimate ?
             ((1 - values[2] / values[0]) * 100).toFixed(1) + "% 감소 추정" :
             delta === 0 ? display(values[2]) + " 유지" :
             number.format(Math.abs(delta)) + (metric.unit === "%" ? "%p" : metric.unit) + (delta < 0 ? " 감소" : " 증가")}</strong>
         </div>
-        {history && <small>목록 생성 중앙값 · 최초 4회 / 직전 6회 / 재측정 6회</small>}
+        {history && <small>목록 생성 시간의 중앙값 · 초기 측정 4회 / 세 버전 비교 6회 / 재측정 6회</small>}
         {versions.map((name, i) => (
           <div key={name} className={styles.row}>
             {history && <strong style={{gridColumn: "1 / -1"}}>{name}</strong>}
-            <span>{history ? "최초" : name}</span>
+            <span>{history ? "초기 측정" : name}</span>
             {history && (
               <>
                 <span className={styles.track} aria-hidden="true">
                   <span style={{width: (((initialLists[i] ?? 0) / max) * 100) + "%"}} />
                 </span>
                 <b>{initialLists[i] === null ? "미측정" : display(initialLists[i])}</b>
-                <span>직전</span>
+                <span>세 버전</span>
                 <span className={styles.track} aria-hidden="true">
                   <span style={{width: (median(previousLists[i]) / max * 100) + "%"}} />
                 </span>
