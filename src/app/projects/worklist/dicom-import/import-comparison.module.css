@@ -62,7 +62,7 @@
 .row:last-child { color: var(--accent); font-weight: 700; }
 .figure figcaption { margin-top: 18px; font-size: 13px; color: var(--color-muted); }
 
-.figure, .figure ~ div h2 span[id] { scroll-margin-top: 100px; }
+.figure, .figure ~ div :is(h2, h3) span[id] { scroll-margin-top: 100px; }
 
 .figure ~ div table {
   font-family: var(--font-inter), var(--font-kr), sans-serif;

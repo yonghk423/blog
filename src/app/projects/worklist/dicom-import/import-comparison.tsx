@@ -28,13 +28,23 @@ const metrics = [
     ],
   },
   {
-    name: "Chrome CPU",
+    name: "CPU 사용률",
     unit: "%",
     caption: "재측정 · 테스트용 Chrome의 평균 CPU 사용률이다. 논리 코어 11개 전체를 100%로 두었다.",
     runs: [
       [17.4, 17.7, 17.3, 17.6, 17.7, 17.5],
       [30.8, 28.9, 29.5, 28.6, 28.6, 28.3],
       [28.9, 29.5, 28.6, 29.6, 29.8, 30.1],
+    ],
+  },
+  {
+    name: "CPU 시간 추정",
+    unit: "초",
+    caption: "재측정 · 관측 구간의 평균 사용률을 목록 생성 전체 시간에 적용한 추정치다. 여러 코어에서 쓴 시간을 합산했다.",
+    runs: [
+      [11.2376498, 10.9782454, 10.8572553, 11.0617536, 11.252546, 11.2769716],
+      [5.7494225, 5.152802, 5.3697475, 5.400274, 6.0886884, 5.1722061],
+      [4.9725066, 5.495296, 5.3604847, 5.4472995, 5.4816185, 5.8013681],
     ],
   },
   {
@@ -101,7 +111,9 @@ export function ImportComparison() {
   const values = metric.runs.map((row) => round ? row[round - 1] : median(row))
   const history = metric.name === "목록 생성" && !round
   const max = Math.max(...values, ...(history ? previousLists.map(median) : []))
-  const delta = values[2] - values[1]
+  const estimate = metric.unit === "초"
+  const baseline = estimate || metric.unit === "%" ? 0 : 1
+  const delta = values[2] - values[baseline]
   const display = (value: number) => number.format(value) + metric.unit
 
   return (
@@ -121,8 +133,10 @@ export function ImportComparison() {
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className={styles.summary}>
-          <span>{metric.unit === "회" ? "직전 실험" : "재측정"} · 1차 개선 → 추가 개선</span>
-          <strong>{delta === 0 ? display(values[2]) + " 유지" :
+          <span>{metric.unit === "회" ? "직전 실험" : "재측정"} · {versions[baseline]} → 추가 개선</span>
+          <strong>{estimate ?
+            ((1 - values[2] / values[0]) * 100).toFixed(1) + "% 감소 추정" :
+            delta === 0 ? display(values[2]) + " 유지" :
             number.format(Math.abs(delta)) + (metric.unit === "%" ? "%p" : metric.unit) + (delta < 0 ? " 감소" : " 증가")}</strong>
         </div>
         {history && <small>목록 생성 중앙값 · 최초 4회 / 직전 6회 / 재측정 6회</small>}
