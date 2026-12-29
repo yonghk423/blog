@@ -120,7 +120,7 @@ function Summary() {
   return (
     <section id="import" className={`${styles.figure} ${styles.main}`} aria-labelledby="step-8">
       <div className={styles.headline}>
-        <h2 id="step-8">STEP 8. 개선 전후 성능 비교</h2>
+        <h2 id="step-8">개선 전후 성능 비교</h2>
         <span>4,743개 파일 · 42개 시리즈 · 각 6회 중앙값</span>
       </div>
       <div className={styles.highlights}>
