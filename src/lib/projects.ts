@@ -41,7 +41,7 @@ export function projectHasIndexPage(slug: string | null | undefined) {
 export const villageChapter = {
   _key: "village-webview",
   slug: "village-webview",
-  title: "React Native WebView에서 첫 화면 렌더링 시간을 15% 줄인 방법",
+  title: "React Native WebView 첫 화면 렌더링 시간 15% 단축",
   externalUrl: null,
 }
 export const villagePath = `/projects/daylight/${villageChapter.slug}`
