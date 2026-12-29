@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import {useEffect, useState} from "react"
+import {useState} from "react"
 import {MobileSidebar} from "@/components/mobile-sidebar"
-import {worklistChapters, projectHasIndexPage} from "@/lib/projects"
+import {isDaylightProject, projectHasIndexPage, villageChapter, villagePath, worklistChapters} from "@/lib/projects"
 
 export type ProjectNavChapter = {
   _key: string
@@ -30,13 +30,16 @@ export function ProjectSidebar({
   activeSlug = null,
   activeChapter = null,
 }: ProjectSidebarProps) {
-  const [openSlug, setOpenSlug] = useState<string | null>(activeSlug)
-
-  useEffect(() => {
-    if (activeSlug) setOpenSlug(activeSlug)
-  }, [activeSlug])
-
+  // The published Daylight record still uses its original “pokit” slug.
+  const selected = isDaylightProject(activeSlug)
+    ? projects.find((item) => isDaylightProject(item.slug))?.slug ?? activeSlug
+    : activeSlug
   if (!projects.length) return null
+  return <ProjectMenu key={selected} projects={projects} activeSlug={selected} activeChapter={activeChapter} />
+}
+
+function ProjectMenu({projects, activeSlug = null, activeChapter}: ProjectSidebarProps) {
+  const [openSlug, setOpenSlug] = useState<string | null>(activeSlug)
 
   function toggleProject(slug: string) {
     setOpenSlug((current) => (current === slug ? null : slug))
@@ -51,8 +54,11 @@ export function ProjectSidebar({
             {projects.map((project) => {
               if (!project.slug || !project.title) return null
 
+              const published = project.chapters?.filter((chapter) => chapter.slug && chapter.title) ?? []
               const chapters = project.slug === "worklist" ? worklistChapters :
-                project.chapters?.filter((chapter) => chapter.slug && chapter.title) ?? []
+                isDaylightProject(project.slug)
+                  ? [villageChapter, ...published.filter((entry) => entry.slug !== villageChapter.slug)]
+                  : published
               const isOpen = openSlug === project.slug
               const isActive = activeSlug === project.slug
               const hasIndex = projectHasIndexPage(project.slug)
@@ -117,8 +123,8 @@ export function ProjectSidebar({
                         {chapters.map((chapter) => {
                           const external = Boolean(chapter.externalUrl)
                           const href =
-                            chapter.externalUrl ||
-                            `/projects/${project.slug}/${chapter.slug}`
+                            chapter.externalUrl || (isDaylightProject(project.slug) && chapter.slug === villageChapter.slug
+                              ? villagePath : `/projects/${project.slug}/${chapter.slug}`)
 
                           return (
                             <li key={chapter._key}>

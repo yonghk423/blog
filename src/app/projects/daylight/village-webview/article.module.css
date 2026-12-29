@@ -1,0 +1,43 @@
+.article {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --sans: var(--font-inter), var(--font-kr), sans-serif;
+}
+.article h1 { font-size: clamp(25px, 2.55vw, 31px); text-wrap: balance; line-height: 1.4; letter-spacing: -.035em; }
+.article .body { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.95; }
+.article .body h2, .appendix { scroll-margin-top: 90px; }
+.article .body h2 { font-size: 1.55em; margin: 2.2em 0 .9em; letter-spacing: -.035em; }
+.article .body h3 { margin: 2em 0 .75em; font-size: 1.2em; line-height: 1.55; }
+.body hr { margin: 2.6em 0; border: 0; border-top: 1px solid var(--color-line); }
+.body ol, .body ul { padding-left: 1.35em; margin: 1.25em 0; }
+.body ol { list-style: decimal; }
+.body ul { list-style: disc; }
+.body li + li { margin-top: .7em; }
+.body blockquote { border-left: 3px solid #558e7e; padding: .1em 0 .1em 1em; margin-block: 1.5em; }
+.body blockquote p { margin-bottom: 0; }
+.body pre, .scroll { max-width: 100%; overflow-x: auto; margin: 1.6em 0; }
+.body pre { padding: 1em; background: #192522; color: #f3f7f4; border-radius: 8px; line-height: 1.65; }
+.body pre code { font-family: Menlo, Consolas, monospace; font-size: .82em; white-space: pre; }
+.scroll table { width: 100%; border-collapse: collapse; font: 14px/1.6 var(--sans); font-variant-numeric: tabular-nums; }
+.scroll th, .scroll td { padding: .7em .75em; border-bottom: 1px solid var(--color-line); min-width: 5em; vertical-align: top; text-align: left; }
+.scroll th { background: color-mix(in srgb, currentColor 6%, transparent); }
+.scroll [align="right"] { text-align: right; white-space: nowrap; min-width: 4.6em; }
+.scroll th:first-child:not([align]), .scroll td:first-child:not([align]) { min-width: 9em; }
+.diagram { display: block; margin: 1.5em 0; cursor: zoom-in; }
+.diagram img { display: block; height: auto; border-radius: 8px; max-width: 100%; margin-inline: auto; }
+.contents { border-block: 1px solid var(--color-line); padding-block: 1.2em; display: flex; gap: .8em 1.4em; flex-wrap: wrap; font: 14px/1.6 var(--sans); }
+.preview { margin: 1.5em 0; }
+.preview > div { display: flex; gap: 12px; justify-content: center; }
+.preview video, .preview img { width: min(46%, 232px); border-radius: 10px; border: 1px solid var(--color-line); object-fit: contain; background: #faf7ef; }
+.preview figcaption { font: 13px/1.65 var(--sans); margin-top: 12px; color: var(--color-muted); text-align: center; }
+.appendix { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--color-line); font-size: .93em; }
+.appendix details { padding-block: .9em; border-bottom: 1px solid var(--color-line); }
+.appendix summary { cursor: pointer; font: 500 15px/1.6 var(--sans); }
+.appendix details[open] summary { margin-bottom: 1em; }
+.appendix > a { display: inline-block; margin-top: 2em; }
+@media (max-width: 767px) {
+  .article { padding-inline: 6px; }
+  .scroll table { font-size: 13px; }
+  .scroll th, .scroll td { padding: .65em; }
+}

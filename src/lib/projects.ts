@@ -37,3 +37,15 @@ export function projectHasIndexPage(slug: string | null | undefined) {
   if (!slug) return false
   return !PROJECTS_WITHOUT_INDEX.has(slug)
 }
+
+export const villageChapter = {
+  _key: "village-webview",
+  slug: "village-webview",
+  title: "React Native WebView에서 첫 화면 렌더링 시간을 15% 줄인 방법",
+  externalUrl: null,
+}
+export const villagePath = `/projects/daylight/${villageChapter.slug}`
+
+export function isDaylightProject(slug: string | null | undefined) {
+  return slug === "pokit" || slug === "daylight"
+}
