@@ -1,0 +1,85 @@
+.figure {
+  --accent: #1b56c4;
+  --batch: #c17422;
+  font-family: var(--font-inter), var(--font-kr), sans-serif;
+  border-block: 1px solid var(--color-line);
+  margin: 1.8em 0;
+  padding: 18px 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+:global(html.dark) .figure {
+  --accent: #88b6ff;
+  --batch: #e2a75e;
+}
+
+.controls, .buttons, .summary {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.controls { justify-content: space-between; }
+.buttons button {
+  border-bottom: 2px solid transparent;
+  padding: 7px 0;
+  cursor: pointer;
+  color: var(--color-muted);
+}
+.buttons button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--accent);
+  font-weight: 700;
+}
+.controls select {
+  background: var(--color-secondary);
+  color: var(--color-primary);
+  border: 1px solid var(--color-line);
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.summary {
+  color: var(--color-muted);
+  margin: 18px 0;
+}
+.summary strong { color: var(--color-primary); font-size: 1.36em; }
+.row {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr) 6.8em;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.row b { text-align: right; }
+.track { height: 15px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.track span { display: block; height: 100%; background: #8692a3; }
+.row:nth-last-child(2) .track span { background: var(--batch); }
+.row:last-child .track span { background: var(--accent); }
+.row:last-child { color: var(--accent); font-weight: 700; }
+.figure figcaption { margin-top: 18px; font-size: 13px; color: var(--color-muted); }
+
+.figure, .figure ~ div h2 span[id] { scroll-margin-top: 100px; }
+
+.figure ~ div table {
+  font-family: var(--font-inter), var(--font-kr), sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+}
+.figure ~ div table :is(th, td) { vertical-align: middle; }
+.figure ~ div table th:first-child { text-align: left; }
+@media (min-width: 1040px) {
+  .figure ~ div table { display: table; width: 100%; }
+}
+@media (max-width: 520px) {
+  .figure { font-size: 13px; }
+  .buttons { gap: 4px 12px; }
+  .summary { gap: 6px 10px; }
+  .summary strong { font-size: 1.18em; }
+  .figure ~ div table { font-size: 12.5px; }
+  .figure ~ div table :is(th, td) { min-width: 6em; padding: .7em .4em; }
+  .figure ~ div table [align="right"] { min-width: 4.6em; }
+}
