@@ -21,7 +21,7 @@ export async function WorklistArticle({chapter}: {chapter: WorklistChapter}) {
     .replace(/^# [^\n]+\r?\n/, "")
     .replace(/^\s*- 상태 [\s\S]*?\n---\r?\n/, "")
     .replace(/\]\((images|data)\//g, "](/projects/worklist/$1/")
-  const [intro, body] = markdown.split(/<!-- chart:import -->\s*<!-- \/chart -->/)
+  const parts = markdown.split(/<!-- chart:(import|runs|resourceGraph) -->\s*<!-- \/chart -->/)
   return (
     <main className="about">
       <ProjectSidebar projects={(data as ProjectNavItem[] | null) ?? []}
@@ -31,12 +31,12 @@ export async function WorklistArticle({chapter}: {chapter: WorklistChapter}) {
           <p className="project-page__back"><Link href="/about">← About</Link></p>
           <h1 className="project-page__title">{chapter.title}</h1>
           <div className={`project-page__body ${styles.body}`}>
-            <div dangerouslySetInnerHTML={{__html: await marked.parse(intro)}} />
-            {body && (
-              <>
-                <ImportComparison />
-                <div dangerouslySetInnerHTML={{__html: await marked.parse(body)}} />
-              </>
+            {parts.map((part, index) =>
+              index % 2 === 1 && (part === "import" || part === "runs" || part === "resourceGraph") ? (
+                <ImportComparison key={part} view={part} />
+              ) : (
+                <div key={index} dangerouslySetInnerHTML={{__html: marked.parse(part, {async: false})}} />
+              ),
             )}
           </div>
         </article>

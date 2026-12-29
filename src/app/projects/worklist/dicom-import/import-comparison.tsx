@@ -3,7 +3,7 @@
 import {useState} from "react"
 import styles from "./import-comparison.module.css"
 
-const versions = ["기존", "1차 개선", "추가 개선"]
+const versions = ["개선 전", "1차 개선", "최종"]
 // Each row is a version. Columns are rounds 1–6, excluding warm-ups.
 // Production timings and React profiling counts come from separate runs.
 const metrics = [
@@ -89,6 +89,7 @@ const metrics = [
   },
 ]
 
+const [first, list, cpu, cpuTime, rss, available, commits, header] = metrics
 const initialLists = [5709.3, 1753.75, null]
 const previousLists = [
       [10735.2, 8809.6, 8158.5, 7988.9, 7825.2, 7182.6],
@@ -104,23 +105,74 @@ function median(values: number[]) {
 
 const number = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 2})
 
-export function ImportComparison() {
+type Metric = (typeof metrics)[number]
+type View = "import" | "runs" | "resourceGraph"
+
+const runMetrics = [list, first, commits, header]
+const resourceMetrics = [cpu, cpuTime, rss, available]
+
+function Summary() {
+  const highlights = [
+    {metric: list, label: "목록 생성 시간", precision: 1},
+    {metric: commits, label: "전체 React 커밋", precision: 2},
+    {metric: header, label: "Header 렌더링", precision: 2},
+  ]
+  return (
+    <section id="import" className={`${styles.figure} ${styles.main}`} aria-labelledby="step-8">
+      <div className={styles.headline}>
+        <h2 id="step-8">STEP 8. 개선 전후 성능 비교</h2>
+        <span>4,743개 파일 · 42개 시리즈 · 각 6회 중앙값</span>
+      </div>
+      <div className={styles.highlights}>
+        {highlights.map(({metric, label, precision}) => {
+          const before = median(metric.runs[0])
+          const after = median(metric.runs[2])
+          const reduction = (1 - after / before) * 100
+          const format = (value: number) =>
+            metric === list ? (value / 1000).toFixed(3) + "초" : number.format(value) + "회"
+          return (
+            <figure key={label} className={styles.highlight}>
+              <figcaption>{label}</figcaption>
+              <strong>{reduction.toFixed(precision)}% <span>{metric === list ? "단축" : "감소"}</span></strong>
+              {[before, after].map((value, i) => (
+                <div key={i} className={styles.pair}>
+                  <span>{i === 0 ? "개선 전" : "최종"}</span>
+                  <span className={styles.rail} aria-hidden="true">
+                    <span style={{width: (value / before * 100) + "%"}} />
+                  </span>
+                  <b>{format(value)}</b>
+                </div>
+              ))}
+            </figure>
+          )
+        })}
+      </div>
+      <p>막대 길이는 개선 전을 100%로 잡았다. 목록 생성 시간은 일반 빌드에서 측정했다. React Profiler에서는 전체 커밋 수와 그중 Header가 렌더링된 커밋 수를 따로 셌다.</p>
+    </section>
+  )
+}
+
+export function ImportComparison({view = "import"}: {view?: View}) {
+  if (view === "import") return <Summary />
+  return <Details id={view} items={view === "runs" ? runMetrics : resourceMetrics} />
+}
+
+function Details({id, items}: {id: string; items: Metric[]}) {
   const [index, setIndex] = useState(0)
   const [round, setRound] = useState(0)
-  const metric = metrics[index]
+  const metric = items[index]
   const values = metric.runs.map((row) => round ? row[round - 1] : median(row))
-  const history = metric.name === "목록 생성" && !round
+  const history = metric === list && !round
   const max = Math.max(...values, ...(history ? previousLists.map(median) : []))
-  const estimate = metric.unit === "초"
-  const baseline = estimate || metric.unit === "%" ? 0 : 1
-  const delta = values[2] - values[baseline]
+  const estimate = metric === cpuTime
+  const delta = values[2] - values[0]
   const display = (value: number) => number.format(value) + metric.unit
 
   return (
-    <figure id="import" className={styles.figure} aria-label="세 가지 가져오기 방식 비교">
+    <figure id={id} className={styles.figure} aria-label={id === "runs" ? "회차별 성능 비교" : "CPU와 메모리 사용량 비교"}>
       <div className={styles.controls}>
         <div className={styles.buttons} role="group" aria-label="지표 선택">
-          {metrics.map(({name}, i) => (
+          {items.map(({name}, i) => (
             <button type="button" key={name} aria-pressed={index === i} onClick={() => setIndex(i)}>
               {name}
             </button>
@@ -133,7 +185,7 @@ export function ImportComparison() {
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className={styles.summary}>
-          <span>{metric.unit === "회" ? "직전 실험" : "재측정"} · {versions[baseline]} → 추가 개선</span>
+          <span>{metric === header || metric === commits ? "직전 실험" : "재측정"} · 개선 전 → 최종</span>
           <strong>{estimate ?
             ((1 - values[2] / values[0]) * 100).toFixed(1) + "% 감소 추정" :
             delta === 0 ? display(values[2]) + " 유지" :
