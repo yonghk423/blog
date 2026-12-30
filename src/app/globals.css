@@ -1098,6 +1098,7 @@ html.dark .studies-filters select {
 }
 
 .list-link .title {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 28px;
@@ -1108,9 +1109,16 @@ html.dark .studies-filters select {
   display: inline-block;
 }
 
+.list-link .title-inner--animated {
+  opacity: 0;
+}
+
 .solari-line--list {
   --solari-w: 18px;
   --solari-gap: 3px;
+  position: absolute;
+  left: 0;
+  pointer-events: none;
 }
 
 .solari-cell--kr {
@@ -1380,6 +1388,7 @@ html.dark .studies-filters select {
 }
 
 .project-page {
+  min-width: 0;
   max-width: 940px;
   margin-inline: 0;
   padding-top: 8px;

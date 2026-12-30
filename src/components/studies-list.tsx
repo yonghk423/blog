@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import {useState} from "react"
+import {useState, type PointerEvent} from "react"
 import {SolariLine} from "@/components/solari-board"
 import {formatFields} from "@/lib/fields"
 import {formatStudyDate, type Study} from "@/lib/site"
@@ -24,10 +24,9 @@ function StudyRow({study, year}: {study: Study; year?: string}) {
         <span>{formatStudyDate(study.publishedAt)}</span>
       </p>
       <p className="title">
-        {hover ? (
+        <span className={hover ? "title-inner title-inner--animated" : "title-inner"}>{study.title}</span>
+        {hover && (
           <SolariLine text={study.title} className="solari-line--list" stagger={48} tickMs={92} flipMs={130} gapSpaces />
-        ) : (
-          <span className="title-inner">{study.title}</span>
         )}
       </p>
       <p className="field">
@@ -37,7 +36,7 @@ function StudyRow({study, year}: {study: Study; year?: string}) {
   )
 
   const events = {
-    onPointerEnter: () => setHover(true),
+    onPointerEnter: (event: PointerEvent) => setHover(event.pointerType === "mouse"),
     onPointerLeave: () => setHover(false),
   }
 
