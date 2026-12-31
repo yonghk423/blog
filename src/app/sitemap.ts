@@ -1,5 +1,5 @@
 import type {MetadataRoute} from "next"
-import {worklistChapters, projectHasIndexPage, villagePath} from "@/lib/projects"
+import {daylightChapters, worklistChapters, projectHasIndexPage} from "@/lib/projects"
 import {site} from "@/lib/site"
 import {client} from "@/sanity/lib/client"
 import {listEnglishPosts} from "@/sanity/lib/post-translations"
@@ -17,7 +17,11 @@ type SitemapData = {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.siteUrl
   const staticRoutes: MetadataRoute.Sitemap = [
-    {url: `${base}${villagePath}`, changeFrequency: "monthly", priority: 0.6},
+    ...daylightChapters.map(({slug}) => ({
+      url: `${base}/projects/daylight/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     ...worklistChapters.map(({slug}) => ({
       url: `${base}/projects/worklist/${slug}`,
       changeFrequency: "monthly" as const,

@@ -46,6 +46,15 @@ export const villageChapter = {
 }
 export const villagePath = `/projects/daylight/${villageChapter.slug}`
 
+export const villageAiChapter = {
+  _key: "village-ai",
+  slug: "village-ai",
+  title: "Daylight Village | LLM 호출 비용 62.8% 절감 · DB 응답 크기 최대 80.5% 감소",
+  externalUrl: null,
+}
+export const villageAiPath = `/projects/daylight/${villageAiChapter.slug}`
+export const daylightChapters = [villageAiChapter, villageChapter]
+
 export function isDaylightProject(slug: string | null | undefined) {
   return slug === "pokit" || slug === "daylight"
 }

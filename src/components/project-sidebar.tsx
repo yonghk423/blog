@@ -3,7 +3,7 @@
 import Link from "next/link"
 import {useState} from "react"
 import {MobileSidebar} from "@/components/mobile-sidebar"
-import {isDaylightProject, projectHasIndexPage, villageChapter, villagePath, worklistChapters} from "@/lib/projects"
+import {daylightChapters, isDaylightProject, projectHasIndexPage, worklistChapters} from "@/lib/projects"
 
 export type ProjectNavChapter = {
   _key: string
@@ -57,7 +57,7 @@ function ProjectMenu({projects, activeSlug = null, activeChapter}: ProjectSideba
               const published = project.chapters?.filter((chapter) => chapter.slug && chapter.title) ?? []
               const chapters = project.slug === "worklist" ? worklistChapters :
                 isDaylightProject(project.slug)
-                  ? [villageChapter, ...published.filter((entry) => entry.slug !== villageChapter.slug)]
+                  ? [...daylightChapters, ...published.filter(entry => !daylightChapters.some(c => c.slug === entry.slug))]
                   : published
               const isOpen = openSlug === project.slug
               const isActive = activeSlug === project.slug
@@ -123,8 +123,8 @@ function ProjectMenu({projects, activeSlug = null, activeChapter}: ProjectSideba
                         {chapters.map((chapter) => {
                           const external = Boolean(chapter.externalUrl)
                           const href =
-                            chapter.externalUrl || (isDaylightProject(project.slug) && chapter.slug === villageChapter.slug
-                              ? villagePath : `/projects/${project.slug}/${chapter.slug}`)
+                            chapter.externalUrl || (isDaylightProject(project.slug) && daylightChapters.some(c => c.slug === chapter.slug)
+                              ? `/projects/daylight/${chapter.slug}` : `/projects/${project.slug}/${chapter.slug}`)
 
                           return (
                             <li key={chapter._key}>
