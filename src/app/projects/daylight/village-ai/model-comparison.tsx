@@ -1,6 +1,7 @@
 import {Fragment} from "react"
 import samples from "../../../../../public/projects/daylight/village-ai/data/greetings.json"
 import chart from "../village-webview/charts.module.css"
+import {MetricBars} from "./metric-bars"
 import styles from "./comparison.module.css"
 
 const languages = [
@@ -33,13 +34,11 @@ function Bars({title, mini, nano, format}: {
         <b>{title}</b>
         <span>{number.format(Math.abs(delta))}% {delta < 0 ? "감소" : "증가"}</span>
       </div>
-      {[mini, nano].map((value, i) => (
-        <div className={styles.row} key={i}>
-          <span>{i ? "Nano" : "Mini"}</span>
-          <div aria-hidden="true"><div style={{width: `${100 * value / Math.max(mini, nano)}%`}} /></div>
-          <span>{format(value)}</span>
-        </div>
-      ))}
+      <span>Mini</span>
+      <span className={styles.value}>{format(mini)}</span>
+      <span>Nano</span>
+      <span className={styles.value}>{format(nano)}</span>
+      <MetricBars mini={mini} nano={nano} />
     </div>
   )
 }
