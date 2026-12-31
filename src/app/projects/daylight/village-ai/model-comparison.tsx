@@ -1,6 +1,4 @@
-"use client"
-
-import {useState} from "react"
+import {Fragment} from "react"
 import samples from "../../../../../public/projects/daylight/village-ai/data/greetings.json"
 import chart from "../village-webview/charts.module.css"
 import styles from "./comparison.module.css"
@@ -47,24 +45,29 @@ function Bars({title, mini, nano, format}: {
 }
 
 export function ModelComparison() {
-  const [locale, setLocale] = useState("all")
-  const mini = summarize(locale, "gpt-5.4-mini")
-  const nano = summarize(locale, "gpt-5.4-nano")
   return (
     <figure className={chart.figure}>
       <figcaption className={chart.heading}>같은 인사에 두 모델이 쓴 비용과 시간</figcaption>
-      <div className={chart.choices} role="group" aria-label="인사말 언어">
-        {languages.map(([id, name]) => (
-          <button type="button" key={id} aria-pressed={locale === id} onClick={() => setLocale(id)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <Bars title="추정 비용 합계" mini={mini.cost} nano={nano.cost} format={v => "$" + v.toFixed(8)} />
-        <Bars title="출력 토큰 합계" mini={mini.output} nano={nano.output} format={v => number.format(v) + "개"} />
-        <Bars title="응답 완료 중앙값" mini={mini.duration} nano={nano.duration} format={v => number.format(v) + "ms"} />
-        <small>모델별 {mini.n}건 · Mini 대비 Nano의 변화율이다. 막대의 길이는 각 지표 안에서 비교한다.</small>
+      <div className={styles.languages} role="group" aria-label="인사말 언어">
+        {languages.map(([id, name]) => {
+          const mini = summarize(id, "gpt-5.4-mini")
+          const nano = summarize(id, "gpt-5.4-nano")
+          return (
+            <Fragment key={id}>
+              <label>
+                <input type="radio" name="sample-language" value={id} defaultChecked={id === "all"}
+                  aria-controls={`samples-${id}`} />
+                {name}
+              </label>
+              <div id={`samples-${id}`} className={styles.results}>
+                <Bars title="추정 비용 합계" mini={mini.cost} nano={nano.cost} format={v => "$" + v.toFixed(8)} />
+                <Bars title="출력 토큰 합계" mini={mini.output} nano={nano.output} format={v => number.format(v) + "개"} />
+                <Bars title="응답 완료 중앙값" mini={mini.duration} nano={nano.duration} format={v => number.format(v) + "ms"} />
+                <small>모델별 {mini.n}건 · Mini 대비 Nano의 변화율이다. 막대의 길이는 각 지표 안에서 비교한다.</small>
+              </div>
+            </Fragment>
+          )
+        })}
       </div>
     </figure>
   )

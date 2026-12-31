@@ -41,3 +41,33 @@
   .metric { column-gap: 8px; }
   .row, .label span { font-size: 12px; }
 }
+/* Native radio buttons work as soon as the article arrives. */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.languages label {
+  position: relative;
+  border: 1px solid var(--color-line);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+.languages input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.languages label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.languages label:has(:checked) { color: var(--surface); background: var(--green); border-color: var(--green); }
+.results { display: none; order: 1; flex-basis: 100%; margin-top: 10px; }
+.languages label:has(:checked) + .results { display: block; }
+@container (max-width: 410px) {
+  .languages label { font-size: 12px; padding: 7px 9px; }
+}
