@@ -1,0 +1,256 @@
+.flow {
+  --blue: light-dark(#2057bd, #95bbff);
+  --red: light-dark(#b03330, #ff9e92);
+  --green: light-dark(#107358, #70dfb0);
+  container-type: inline-size;
+  margin: 24px 0;
+  padding-block: 16px 20px;
+  border-block: 1px solid var(--color-line);
+  font: 500 14px/1.5 var(--font-inter), var(--font-kr), sans-serif;
+  letter-spacing: -0.015em;
+  text-align: left;
+  break-inside: avoid;
+}
+
+.caption, .controls, .check strong, .failure strong, .endpoint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.caption {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.controls {
+  gap: 2px;
+  font-size: 13px;
+}
+.controls button {
+  padding: 5px 10px;
+  color: var(--color-muted);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.controls button:hover {
+  color: var(--blue);
+}
+.controls button[aria-pressed="true"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+  font-weight: 700;
+}
+.controls button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.diagram {
+  display: grid;
+  grid-template-columns: max-content 0.7fr 2.35fr 1.45fr 2.35fr 0.8fr max-content;
+  gap: 0 9px;
+  text-align: center;
+}
+.endpoint {
+  flex-direction: column;
+  font-weight: 700;
+}
+.endpoint svg {
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  padding: 4px;
+  border-radius: 50%;
+}
+.endpoint:last-child {
+  color: var(--green);
+}
+.endpoint:last-child svg {
+  background: var(--green);
+  color: var(--color-secondary);
+  stroke-width: 2.6;
+}
+.arrow {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-content: center;
+  row-gap: 8px;
+  color: var(--blue);
+  font-size: 12px;
+}
+.arrow b {
+  align-self: end;
+}
+.arrow span, .check span {
+  color: var(--color-muted);
+}
+.arrow::before, .arrow::after, .branch::before, .branch::after {
+  content: "";
+  position: absolute;
+}
+.arrow::before {
+  inset: 50% 0 auto;
+  border-top: 1.5px solid;
+}
+.arrow::after, .branch::after {
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-42%) rotate(45deg);
+}
+.stage {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.check {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--blue) 38%, transparent);
+  background: color-mix(in srgb, var(--blue) 4%, transparent);
+  border-radius: 9px;
+  padding: 12px 5px;
+  font-size: 12px;
+}
+.check strong {
+  font-size: clamp(14px, 1.85cqw, 16px);
+}
+.check svg {
+  color: var(--blue);
+}
+.failure {
+  display: grid;
+  justify-items: center;
+  color: var(--red);
+}
+.branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  padding-left: calc(50% + 10px);
+  font-size: 12px;
+}
+.branch::before {
+  inset: 0 auto 5px 50%;
+  border-left: 1.5px dashed;
+}
+.branch::after {
+  inset: auto auto 5px 50%;
+  transform: translateX(-42%) rotate(135deg);
+}
+.failure strong {
+  background: color-mix(in srgb, var(--red) 7%, transparent);
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+.failure svg {
+  width: 17px;
+  height: 17px;
+}
+.flow[data-scenario="local"] .stage ~ *,
+.flow[data-scenario="ci"] .stage:has(~ .stage) .failure,
+.flow[data-scenario="ci"] .stage ~ .stage ~ * {
+  --color-muted: light-dark(#696b70, #92949a);
+  --blue: var(--color-muted);
+  --green: var(--color-muted);
+  --red: var(--color-muted);
+  color: var(--color-muted);
+}
+.detail:not(:empty) {
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--red);
+  background: color-mix(in srgb, var(--red) 5%, transparent);
+  font-size: 13px;
+}
+
+@container (width < 700px) {
+  .diagram {
+    --rail: 54%;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .stage {
+    width: 100%;
+    grid-template-columns: var(--rail) 1fr;
+    grid-template-rows: auto;
+  }
+  .endpoint {
+    width: var(--rail);
+    flex-direction: row;
+  }
+  .arrow {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: calc(var(--rail) / 2 + 12px);
+  }
+  .arrow:empty {
+    min-height: 32px;
+  }
+  .arrow::before {
+    inset: 4px auto 5px calc(var(--rail) / 2);
+    border-top: 0;
+    border-left: 1.5px solid;
+  }
+  .arrow::after {
+    inset: auto auto 5px calc(var(--rail) / 2);
+    transform: translateX(-42%) rotate(135deg);
+  }
+  .arrow b {
+    align-self: center;
+  }
+  .failure {
+    display: flex;
+    align-items: center;
+  }
+  .branch {
+    flex: 1;
+    min-width: 36px;
+    padding: 0 0 24px;
+    justify-content: center;
+  }
+  .branch::before {
+    inset: 50% 5px auto 0;
+    border: 0;
+    border-top: 1.5px dashed;
+  }
+  .branch::after {
+    inset: 50% 5px auto auto;
+    transform: translateY(-42%) rotate(45deg);
+  }
+  .failure strong {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+
+@container (width < 400px) {
+  .failure strong {
+    flex-direction: column;
+    width: min(88px, 100% - 36px);
+    padding: 7px 3px;
+    font-size: 12px;
+  }
+  .check strong {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .check svg {
+    width: 16px;
+  }
+}

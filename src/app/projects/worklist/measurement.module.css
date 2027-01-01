@@ -1,0 +1,186 @@
+.figure {
+  --ink: var(--color-primary);
+  --surface: var(--color-secondary);
+  --blue-ink: #215bcb;
+  --baseline: #8994a6;
+  --chart-line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --muted-ink: color-mix(in srgb, var(--ink) 68%, var(--surface));
+  margin: 28px 0;
+  scroll-margin-top: 80px;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--chart-line);
+  background: var(--surface);
+  font-family: var(--font-inter), var(--font-kr), sans-serif;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+:global(html.dark) .figure {
+  --blue-ink: #8ab4ff;
+  --baseline: #959ba6;
+}
+:global(dialog) .figure,
+:global(html.dark dialog) .figure {
+  --ink: #1b2027;
+  --surface: #fffefa;
+  --blue-ink: #215bcb;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--chart-line);
+}
+.controls button,
+.controls strong {
+  padding: 5px 0 10px;
+  color: var(--muted-ink);
+  font-size: clamp(12px, 3.3cqw, 14px);
+  letter-spacing: -0.025em;
+}
+.controls strong,
+.controls button[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.controls button:hover {
+  color: var(--blue-ink);
+}
+.result {
+  font-size: clamp(21px, 7cqw, 42px);
+  color: var(--muted-ink);
+  letter-spacing: -0.06em;
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  flex-wrap: wrap;
+  line-height: 1.22;
+  margin: 0 0 18px;
+}
+.result strong {
+  color: var(--blue-ink);
+}
+.result small {
+  margin-left: auto;
+  font-size: clamp(12px, 3.3cqw, 16px);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.legend,
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+.legend {
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.legend b {
+  margin-left: auto;
+  font-weight: 500;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+}
+.plot {
+  position: relative;
+  width: 100%;
+}
+.plot text {
+  fill: var(--muted-ink);
+  font-size: 11px;
+}
+.runButtons {
+  display: flex;
+  position: absolute;
+  inset: 0 0 0 50px;
+}
+.runButtons button {
+  flex: 1;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.plot button:hover,
+.plot button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue-ink) 6%, transparent);
+}
+.figure button:focus-visible {
+  outline: 2px solid var(--blue-ink);
+  outline-offset: 2px;
+}
+.figure button {
+  cursor: pointer;
+}
+.exact {
+  text-align: center;
+  font-size: clamp(11px, 3.3cqw, 13px);
+  margin-top: 10px;
+}
+.bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 28px 0;
+  column-gap: 12px;
+  align-items: center;
+  font-size: clamp(12px, 3.4cqw, 15px);
+}
+.bars[data-compact] {
+  margin: 0;
+  font-size: clamp(12px, 1.85cqw, 14px);
+  column-gap: clamp(9px, 1.6cqw, 14px);
+  line-height: 1.2;
+  color: #655f56;
+  font-variant-numeric: tabular-nums;
+}
+.bars[data-compact] b {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.bars[data-compact] b:last-child {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--blue-ink) 87%, black);
+}
+.bars > span {
+  grid-column: 1;
+}
+.bars b {
+  text-align: right;
+}
+.note {
+  margin-top: 20px;
+  color: var(--muted-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.figure .note a {
+  display: inline-block;
+  color: inherit;
+  font-weight: 600;
+  margin-left: 0.6em;
+  font-size: 12px;
+}
+@media (max-height: 850px), (max-width: 800px) {
+  :global(dialog) .controls,
+  :global(dialog) .result {
+    margin-bottom: 12px;
+  }
+  :global(dialog) .note {
+    margin-top: 12px;
+  }
+}

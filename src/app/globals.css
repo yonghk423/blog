@@ -442,8 +442,14 @@ button {
 }
 
 .header__about {
+  display: flex;
+  gap: 16px;
   grid-column: 3 / span 1;
   font-size: 12px;
+}
+
+.header__about [aria-current="page"] span:first-child::after {
+  width: 100%;
 }
 
 .header__about .arrow {

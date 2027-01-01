@@ -1,0 +1,101 @@
+.diagram {
+  --connector: 1px solid #a4a8ae;
+  --step: 14px;
+  container-type: inline-size;
+  margin: 28px 0;
+  text-align: center;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.diagram figcaption {
+  display: table;
+  margin-inline: auto;
+  padding: 8px 18px;
+  background: var(--color-primary);
+  color: var(--color-secondary);
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.94em;
+  border-radius: 6px;
+}
+
+.branches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  padding-top: calc(2 * var(--step));
+  row-gap: calc(2 * var(--step));
+}
+
+.branches::before,
+.branches::after,
+.pair::before,
+.pair::after,
+.single::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: var(--step);
+  border-left: var(--connector);
+}
+
+.branches::before {
+  top: 0;
+}
+.branches::after,
+.pair::after {
+  top: var(--step);
+  left: calc(100% / 3);
+  width: 50%;
+  border-top: var(--connector);
+  border-right: var(--connector);
+}
+
+.pair,
+.single {
+  position: relative;
+  padding: 4px 0;
+  color: var(--color-muted);
+  font-weight: 600;
+  align-content: center;
+}
+
+.pair {
+  grid-column: span 2;
+}
+.pair::before,
+.single::after {
+  top: 100%;
+}
+.single::after {
+  height: calc(2 * var(--step));
+}
+.pair::after {
+  top: calc(100% + var(--step));
+  left: 25%;
+}
+
+.node {
+  display: grid;
+  align-content: center;
+  margin-inline: 4%;
+  padding: 10px 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: #f7f6f1;
+}
+
+.node:nth-last-child(2) {
+  color: var(--accent);
+  background: #eef4ff;
+  border-color: #b9cef6;
+}
+
+@container (max-width: 440px) {
+  .branches {
+    font-size: clamp(11px, 3.45cqi, 13px);
+  }
+  .node {
+    margin-inline: 2px;
+  }
+}

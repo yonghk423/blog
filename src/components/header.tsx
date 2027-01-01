@@ -22,13 +22,18 @@ function StudyCollectionLinks({onSelect, mobile = false, basePath, reports}: {on
   ))
 }
 
+const profileLinks = [
+  {href: "/about", label: "About"},
+  {href: "/portfolio", label: "Portfolio"},
+]
+
 type Navigation = {projects: string; open: string; close: string; primary: string; mobile: string; reports: string}
 
 export function Header({language = "ko", navigation}: {language?: "ko" | "en"; navigation?: Navigation}) {
   const pathname = usePathname()
   const basePath = language === "en" ? "/en" : ""
   const homeHref = basePath || "/"
-  const AboutLink = language === "en" ? "a" : Link
+  const ProfileLink = language === "en" ? "a" : Link
   const englishHref = "/en"
   const koreanHref = pathname.startsWith("/en/studies/") ? pathname.slice(3) : "/"
   const [open, setOpen] = useState(false)
@@ -37,10 +42,12 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
   const collectionsId = useId()
   const collectionsToggle = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname)
+  if (menuPath !== pathname) {
+    setMenuPath(pathname)
     setOpen(false)
     setCollectionsOpen(false)
-  }, [pathname])
+  }
 
   useEffect(() => {
     if (!open) return
@@ -122,14 +129,14 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
           </ul>
         </nav>
 
-        <AboutLink
-          href="/about"
-          className="header__about header__desktop hover-line"
-          aria-current={pathname === "/about" ? "page" : undefined}
-        >
-          <span>About</span>
-          <span className="arrow">→</span>
-        </AboutLink>
+        <div className="header__about header__desktop">
+          {profileLinks.map(({href, label}) => (
+            <ProfileLink key={href} href={href} className="hover-line" aria-current={pathname === href ? "page" : undefined}>
+              <span>{label}</span>
+              <span className="arrow" aria-hidden="true">→</span>
+            </ProfileLink>
+          ))}
+        </div>
 
         <div className="header__actions header__desktop">
           <a href={language === "en" ? koreanHref : englishHref} hrefLang={language === "en" ? "ko" : "en"} className="header__theme" onClick={() => setOpen(false)}>{language === "en" ? "한국어" : "EN"}</a>
@@ -157,17 +164,19 @@ export function Header({language = "ko", navigation}: {language?: "ko" | "en"; n
               </Link>
             </li>
             <StudyCollectionLinks mobile basePath={basePath} reports={navigation?.reports} onSelect={() => setOpen(false)} />
-            <li>
-              <AboutLink
-                href="/about"
-                className="header__panel-link hover-line"
-                aria-current={pathname === "/about" ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                <span>About</span>
-                <span className="arrow">→</span>
-              </AboutLink>
-            </li>
+            {profileLinks.map(({href, label}) => (
+              <li key={href}>
+                <ProfileLink
+                  href={href}
+                  className="header__panel-link hover-line"
+                  aria-current={pathname === href ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <span>{label}</span>
+                  <span className="arrow" aria-hidden="true">→</span>
+                </ProfileLink>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className="header__panel-actions">

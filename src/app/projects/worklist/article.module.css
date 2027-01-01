@@ -1,4 +1,5 @@
 .article { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.overview { padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--color-line); }
 .body hr { margin: 2.5em 0; border: 0; border-top: 1px solid var(--color-line); }
 .body img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
 .body pre, .body table { display: block; max-width: 100%; overflow-x: auto; margin: 1.5em 0; }
@@ -10,3 +11,4 @@
 
 .body td[align="right"], .body th[align="right"] { text-align: right; white-space: nowrap; }
 .body a:has(img) { display: block; cursor: zoom-in; }
+.body :is(h2, h3) span[id] { scroll-margin-top: 96px; }

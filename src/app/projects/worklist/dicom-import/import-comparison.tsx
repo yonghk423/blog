@@ -1,6 +1,7 @@
 "use client"
 
 import {useState} from "react"
+import {median} from "@/lib/median"
 import styles from "./import-comparison.module.css"
 
 const versions = ["개선 전", "1차 개선", "최종"]
@@ -96,12 +97,6 @@ const previousLists = [
       [5538.1, 3343.5, 3331.9, 3446.8, 2443.1, 3243.9],
       [3674.9, 2897.8, 2658.9, 3036.5, 2324.3, 2147.1],
     ]
-
-function median(values: number[]) {
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return (sorted[middle] + sorted[sorted.length - 1 - middle]) / 2
-}
 
 const number = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 2})
 

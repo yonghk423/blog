@@ -10,7 +10,7 @@
   line-height: 1.5;
 }
 
-:global(html.dark) .figure {
+:global(html.dark) .figure:not(:global(dialog *)) {
   --accent: #88b6ff;
   --batch: #e2a75e;
 }
@@ -73,6 +73,9 @@
 .figure ~ div table th:first-child { text-align: left; }
 @media (min-width: 1040px) {
   .figure ~ div table { display: table; width: 100%; }
+}
+@container (min-width: 520px) and (max-width: 620px) {
+  .buttons { font-size: 13px; column-gap: 8px; }
 }
 @media (max-width: 520px) {
   .figure { font-size: 13px; }

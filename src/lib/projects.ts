@@ -1,7 +1,11 @@
+export const worklistTitle = "ClariPlatform WorkList"
+export const viewerTitle = "ClariPlatform Viewer"
+export const viewerFirstChapter = "dicom-image-caching"
+
 export const worklistChapter = {
   _key: "automatic-refresh-inp",
   slug: "automatic-refresh-inp",
-  title: "대량 파일 가져오기 성능 최적화 및 렌더링 비용 개선",
+  title: "주기적인 대량 데이터 유입으로 인한 웹 UI 응답 지연 개선",
   externalUrl: null,
 }
 
@@ -21,7 +25,7 @@ export const aiRegressionTestingChapter = {
 
 export const worklistChapters = [
   dicomImportChapter,
-  {...worklistChapter, title: "검사 목록 자동 갱신과 클릭 지연 개선"},
+  worklistChapter,
   aiRegressionTestingChapter,
 ]
 

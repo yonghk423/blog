@@ -140,6 +140,19 @@ export const PROJECT_CHAPTER_QUERY = defineQuery(`*[_type == "project" && slug.c
   }
 }`)
 
+export const PORTFOLIO_VIEWER_QUERY = defineQuery(`{
+  "project": *[_type == "project" && slug.current == "viewer"][0]{
+    tech,
+    "chapters": chapters[defined(slug.current) && defined(title) && count(body) > 0]{
+      title, "slug": slug.current
+    },
+    $includeBody => {"body": chapters[slug.current == $chapter][0].body}
+  },
+  "about": *[_id == "about"][0].workProjects[title == $title][0]{
+    tech
+  }
+}`)
+
 export const ABOUT_QUERY = defineQuery(`*[_type == "about" && _id == "about"][0]{
   name,
   role,

@@ -1,0 +1,36 @@
+.overview {
+  min-width: 0;
+  font-family: var(--font-inter), var(--font-kr), sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: -0.018em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.tech {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding-left: 11px;
+  border-left: 2px solid var(--color-line);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.tech strong {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.tech .term {
+  display: inline-block;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .overview {
+    font-size: 14px;
+  }
+}
