@@ -23,20 +23,27 @@ export function CloudRunCostChart() {
               <span>{name}</span>
               <strong>{cost}% <small>{summary}</small></strong>
             </div>
-            <div className={styles.bar} aria-hidden="true">
-              <div className={styles.fallback} style={{width: `${cost}%`}} />
-              <ResponsiveContainer width="100%" height={12} minWidth={0}>
-                <BarChart data={[{cost}]} layout="vertical" margin={{top: 0, right: 0, bottom: 0, left: 0}} accessibilityLayer={false}>
-                  <XAxis type="number" domain={[0, 100]} hide />
-                  <YAxis type="category" hide />
-                  <Bar dataKey="cost" barSize={12} fill="var(--cost-bar)" radius={3} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <MetricBar value={cost} max={100} />
           </li>
         ))}
       </ul>
       <p>체험 크레딧을 제외한 추정치예요. 이미지 관리 시 세 저장소의 월평균 용량을 합쳐 10GiB로 가정했어요.</p>
     </figure>
+  )
+}
+
+
+export function MetricBar({value, max}: {value: number; max: number}) {
+  return (
+    <div className={styles.bar} aria-hidden="true">
+      <div className={styles.fallback} style={{width: `${(value / max) * 100}%`}} />
+      <ResponsiveContainer width="100%" height={12} minWidth={0}>
+        <BarChart data={[{value}]} layout="vertical" margin={{top: 0, right: 0, bottom: 0, left: 0}} accessibilityLayer={false}>
+          <XAxis type="number" domain={[0, max]} hide />
+          <YAxis type="category" hide />
+          <Bar dataKey="value" barSize={12} fill="var(--cost-bar)" radius={3} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   )
 }

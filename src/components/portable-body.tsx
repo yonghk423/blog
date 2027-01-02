@@ -28,7 +28,7 @@ type CodeBlockValue = {
   code?: string | null
 }
 
-type TableValue = {
+export type TableValue = {
   _type?: string
   headers?: string[] | null
   rows?: Array<{_key?: string; cells?: string[] | null} | null> | null
@@ -154,6 +154,27 @@ const components = {
   },
 } satisfies Partial<PortableTextReactComponents> as PortableTextComponents
 
-export function PortableBody({value}: {value: PortableTextBlock[]}) {
-  return <PortableText value={trimHeadingBlocks(value)} components={components} />
+export function PortableBody({
+  value,
+  afterTable,
+}: {
+  value: PortableTextBlock[]
+  afterTable?: (table: TableValue) => ReactNode
+}) {
+  const renderers = afterTable
+    ? {
+        ...components,
+        types: {
+          ...components.types,
+          table: ({value: table}: {value: TableValue}) => (
+            <>
+              <ContentTable value={table} />
+              {afterTable(table)}
+            </>
+          ),
+        },
+      }
+    : components
+
+  return <PortableText value={trimHeadingBlocks(value)} components={renderers} />
 }

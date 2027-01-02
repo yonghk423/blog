@@ -1,3 +1,4 @@
+import {renderBuildUsageChart} from "./build-usage-chart"
 import {CloudRunCostChart} from "./cloud-run-cost-chart"
 import type {Metadata} from "next"
 import Link from "next/link"
@@ -100,6 +101,7 @@ export default async function StudyPage({params}: Props) {
     (seriesResult.data as StudySeriesItem[] | null) ?? [],
     fallbackItem,
   )
+  const isCloudRunCostStudy = slug === "vercel-vs-cloud-run-cost"
   const browserSeriesSlug = "what-happens-when-you-type-a-url"
   const bodyClassName = slug === browserSeriesSlug || series.seriesRootSlug === browserSeriesSlug
     ? "project-page__body project-page__body--large"
@@ -148,11 +150,11 @@ export default async function StudyPage({params}: Props) {
             <Link href="/">← Studies</Link>
           </p>
           <h1 className="project-page__title">{post.title}</h1>
-          {slug === "vercel-vs-cloud-run-cost" ? <CloudRunCostChart /> : null}
+          {isCloudRunCostStudy ? <CloudRunCostChart /> : null}
           {english ? <p><a href={`/en/studies/${slug}`} hrefLang="en">Read in English</a></p> : null}
           {post.body?.length ? (
             <div className={bodyClassName}>
-              <PortableBody value={post.body} />
+              <PortableBody value={post.body} afterTable={isCloudRunCostStudy ? renderBuildUsageChart : undefined} />
             </div>
           ) : null}
         </article>
