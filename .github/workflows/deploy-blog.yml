@@ -62,6 +62,7 @@ jobs:
           gcloud run deploy "$SERVICE" --project="$PROJECT" --region="$REGION" \
             --source="$RUNNER_TEMP/blog-src" --quiet --no-traffic --tag=candidate \
             --service-account="blog-runtime@$PROJECT.iam.gserviceaccount.com" \
+            --update-secrets="OPENAI_API_KEY=blog-portfolio-openai:1" \
             --build-service-account="projects/$PROJECT/serviceAccounts/blog-build@$PROJECT.iam.gserviceaccount.com" \
             --cpu=1 --memory=1Gi --port=8080 --concurrency=20 --min=0 --max=3 --cpu-throttling \
             --update-labels="source-commit=$GITHUB_SHA"
@@ -81,6 +82,10 @@ jobs:
           curl -fsS --retry 3 --max-time 45 "$url/portfolio" -o "$RUNNER_TEMP/blog-portfolio.html"
           grep -q 'ClariPlatform WorkList' "$RUNNER_TEMP/blog-portfolio.html"
           grep -q '포트폴리오 AI Agent Sheep' "$RUNNER_TEMP/blog-portfolio.html"
+          if grep -q '>로컬 검색<' "$RUNNER_TEMP/blog-portfolio.html"; then
+            echo "Portfolio agent is missing its server configuration"
+            exit 1
+          fi
           curl -fsS --retry 3 --max-time 45 "$url/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml"
           grep -q 'https://www.yong-hee.com/studies/' "$RUNNER_TEMP/sitemap.xml"
           gcloud run services update-traffic "$SERVICE" "${flags[@]}" \
