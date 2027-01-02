@@ -1,3 +1,4 @@
+import {CloudRunCostChart} from "./cloud-run-cost-chart"
 import type {Metadata} from "next"
 import Link from "next/link"
 import {notFound} from "next/navigation"
@@ -147,6 +148,7 @@ export default async function StudyPage({params}: Props) {
             <Link href="/">← Studies</Link>
           </p>
           <h1 className="project-page__title">{post.title}</h1>
+          {slug === "vercel-vs-cloud-run-cost" ? <CloudRunCostChart /> : null}
           {english ? <p><a href={`/en/studies/${slug}`} hrefLang="en">Read in English</a></p> : null}
           {post.body?.length ? (
             <div className={bodyClassName}>
