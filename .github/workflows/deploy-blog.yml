@@ -35,13 +35,14 @@ jobs:
       REGION: us-east4
       SERVICE: yonghee-blog
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - name: Package only the blog source before authentication
         run: |
           set -euo pipefail
+          # Studio is a separate Git link without a .gitmodules entry.
+          git init -q
+          git fetch --no-tags --no-recurse-submodules --depth=1 \
+            "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           mkdir "$RUNNER_TEMP/blog-src"
           git archive "$GITHUB_SHA" Dockerfile .dockerignore .gcloudignore \
             package.json package-lock.json next.config.ts postcss.config.mjs tsconfig.json \
