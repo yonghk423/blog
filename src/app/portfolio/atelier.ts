@@ -1,191 +1,180 @@
 import * as T from "three"
-import {createPrint} from "./atelier-objects"
-import {hasPanel} from "./panel-selection"
-import {artwork, previews, type PrintId} from "./prints"
-import {coverTexture, loadCoverImages} from "./project-cover"
+import {disposeScene, makeAgent, makeMonitor} from "./atelier-objects"
 
-export interface AtelierState {
-  selected: PrintId | null
-  hovered: PrintId | null
-}
-
-export async function mountAtelier(
-  canvas: HTMLCanvasElement,
-  board: HTMLElement,
-  state: AtelierState,
-  signal: AbortSignal,
-) {
-  const [atlas, images] = await Promise.all([new T.TextureLoader().loadAsync(artwork), loadCoverImages()])
-  if (signal.aborted) {
-    atlas.dispose()
-    return
-  }
-  const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: "low-power"})
-  renderer.outputColorSpace = T.SRGBColorSpace
-  atlas.colorSpace = T.SRGBColorSpace
-  atlas.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+export function mountAtelier(stage: HTMLElement, signal: AbortSignal, ready: (value: boolean) => void) {
+  const canvas = stage.querySelector("canvas")!
+  const main = stage.querySelector<HTMLElement>('[data-monitor="main"]')!
+  const agent = stage.querySelector<HTMLElement>('[data-monitor="agent"]')!
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+  const context = canvas.getContext("webgl2", {alpha: true, antialias: true, powerPreference: "low-power"})
+  const renderer = context ? new T.WebGLRenderer({canvas, context, alpha: true, antialias: true}) : null
   const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera()
-  const sun = new T.DirectionalLight(0xfff7ee, 2.8)
-  sun.position.set(1, 2, 1)
-  scene.add(sun, new T.AmbientLight(0xfffbf9, 1.7))
-  const shade = new T.Mesh(
-    new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({
-      color: 0x141312,
-      transparent: true,
-      depthWrite: false,
-    }),
-  )
-  shade.renderOrder = 2
-  scene.add(shade)
+  const camera = new T.OrthographicCamera(0, 1, 0, -1, 0.1, 8000)
+  camera.position.z = 4000
+  const monitor = makeMonitor()
+  const {root, head, pivot} = makeAgent()
+  const lamp = new T.PointLight(0xffe1ae, 1, 0, 2)
+  const key = new T.DirectionalLight(0xfff3e6, 1.76)
+  key.position.set(-0.7, 1.4, 2.1)
+  const rim = new T.DirectionalLight(0xdceaff, 1.6)
+  rim.position.set(-1, 2, -1)
+  scene.add(monitor, root, lamp, key, rim, new T.HemisphereLight(0xf2f6ff, 0xc69979, 1.42))
 
-  const buttons = Array.from(board.querySelectorAll<HTMLElement>("[data-print]"))
-  const pages = buttons.map((button) => {
-    const id = button.dataset.print as PrintId
-    const sheet = previews[id].paper
-    const map = coverTexture(atlas, images, id, button.dataset.title!)
-    const objects = createPrint(scene, map, sheet)
-    return {
-      id,
-      sheet,
-      button,
-      ...objects,
-      lift: 0,
-      zoom: 0,
-    }
-  })
-
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-  let width = 0,
-    height = 0,
-    distance = 0
   let frame = 0,
-    previous = 0
-  const mix = T.MathUtils.lerp
-
-  function draw(now: number) {
-    frame = 0
-    if (!width || !height || signal.aborted || document.hidden) return
-    const dt = Math.min((now - previous) / 1000, 0.045)
-    previous = now
-    const still = reduced.matches
-    let moving = false,
-      strongest = 0
-
-    for (const item of pages) {
-      const {id, sheet, paper, shadow, bindings} = item
-      const bounds = item.button.getBoundingClientRect()
-      const selected = state.selected === id
-      const hover = !still && !state.selected && state.hovered === id ? 1 : 0
-      item.lift = mix(item.lift, hover, 1 - Math.exp(-dt * 14))
-      if (still || Math.abs(item.lift - hover) < 0.001) item.lift = hover
-      item.zoom = still
-        ? Number(selected)
-        : T.MathUtils.clamp(item.zoom + dt * (selected ? 1.85 : -2.5), 0, 1)
-      const zoom = item.zoom ** 2 * (3 - 2 * item.zoom)
-      const pull = Math.sin(Math.PI * zoom)
-      const lift = item.lift * (1 - zoom)
-      strongest = Math.max(strongest, zoom)
-      moving ||= item.lift !== hover || item.zoom !== Number(selected)
-
-      // The photographed board is z=0. The camera has one world unit per CSS
-      // pixel there. Projecting the target size back along the ray keeps the
-      // chosen print inside the viewport even while rotating the device.
-      const startX = bounds.left + bounds.width / 2 - width / 2
-      const startY = height / 2 - bounds.top - bounds.height / 2
-      const scaleX = bounds.width / sheet.w
-      const scaleY = bounds.height / sheet.h
-      const availableHeight = Math.min(height * 0.76, height - 130)
-      const scale = Math.min(
-        (width * 0.88) / sheet.w,
-        Math.max(1, availableHeight) / sheet.h,
-        Math.max(2.45, 1.65 * scaleX),
-      )
-      const z = 2 + distance * (0.56 * zoom + 0.06 * pull)
-      const depth = 1 - z / distance
-      paper.position.set(startX * (1 - zoom) * depth, (mix(startY, 14, zoom) + 18 * pull) * depth, z)
-      paper.scale.set(
-        mix(scaleX, scale, zoom) * depth,
-        mix(scaleY, scale, zoom) * depth,
-        mix(scaleX, scale, zoom) * depth,
-      )
-      paper.rotation.set(pull * 0.14, ((pull * startX) / width) * 0.55, ((-pull * startX) / width) * 0.15)
-      item.bend(lift + 0.68 * pull)
-      bindings.visible = zoom < 0.11
-      if (bindings.visible) {
-        for (const clip of bindings.children) clip.scale.setScalar(1 - zoom * 9)
-      }
-
-      shadow.position.set(startX - (4 + lift * 10) * scaleX, startY - (8 + lift * 9) * scaleY, 0)
-      shadow.scale.set(scaleX * (1 + lift * 0.023), scaleY, 1)
-      shadow.material.opacity = (0.46 - 0.15 * lift) * (1 - zoom)
-      // The interactive report takes the place of the print once it unfolds.
-      paper.visible = zoom < 1 || !hasPanel(id)
-    }
-    // The scrim sits physically behind the lifted page, above the other six.
-    shade.visible = strongest > 0
-    shade.material.opacity = 0.71 * T.MathUtils.smoothstep(strongest, 0.12, 1)
-    renderer.render(scene, camera)
-    if (moving) wake()
-  }
+    sleepTimer = 0,
+    last = 0,
+    start = performance.now()
+  let lookX = 0,
+    lookY = 0
+  let width = 0,
+    height = 0
+  let painted = false
+  const options = {signal, passive: true}
 
   function wake() {
-    if (!frame && !signal.aborted && !document.hidden) frame = requestAnimationFrame(draw)
+    clearTimeout(sleepTimer)
+    if (!frame && !document.hidden && !signal.aborted) frame = requestAnimationFrame(render)
+  }
+
+  function fit(el: HTMLElement, group: T.Group) {
+    group.position.set(el.offsetLeft + el.offsetWidth / 2, -el.offsetTop - el.offsetHeight / 2, 0)
+    group.scale.set(el.offsetWidth, el.offsetHeight, el.offsetWidth)
   }
   function resize() {
-    width = canvas.clientWidth
-    height = canvas.clientHeight
+    width = stage.clientWidth
+    height = stage.clientHeight
     if (!width || !height) return
-    distance = Math.max(width, height) * 1.2
-    camera.position.z = distance
-    camera.fov = (2 * Math.atan(height / (2 * distance)) * 180) / Math.PI
-    camera.aspect = width / height
-    camera.near = 1
-    camera.far = distance * 2
+    camera.right = width
+    camera.bottom = -height
     camera.updateProjectionMatrix()
-    shade.position.z = distance * 0.075
-    shade.scale.set(width, height, 1)
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(4_000_000 / (width * height))))
-    renderer.setSize(width, height, false)
+    renderer?.setPixelRatio(Math.min(devicePixelRatio, 1.75, 2600 / Math.max(width, height)))
+    renderer?.setSize(width, height, false)
+    fit(main, monitor)
+    fit(agent, root)
+    const w = root.scale.x
+    lamp.position.set(root.position.x + 0.1 * w, root.position.y + 0.72 * root.scale.y, w * 0.38)
+    lamp.intensity = w * w * 0.32
     wake()
   }
-  // Font loading can move a poster without changing the viewport or the poster itself.
-  const observer = new ResizeObserver((entries) => {
-    if (entries.some(({target}) => target === canvas)) resize()
-    else wake()
+
+  function pointer(event: PointerEvent) {
+    if (reduced.matches || event.pointerType === "touch" || agent.dataset.mode === "off") return
+    const rect = stage.getBoundingClientRect()
+    const x = T.MathUtils.clamp((event.clientX - rect.left - root.position.x) / (root.scale.x * 0.88), -1, 1)
+    const y = T.MathUtils.clamp(
+      (event.clientY - rect.top + root.position.y + 0.18 * root.scale.y) / (root.scale.y * 0.9),
+      -1,
+      1,
+    )
+    if (x === lookX && y === lookY) return
+    lookX = x
+    lookY = y
+    agent.style.setProperty("--gaze-x", lookX * 10 + "px")
+    agent.style.setProperty("--gaze-y", lookY * 6 + "px")
+    wake()
+  }
+  function resetGaze() {
+    lookX = lookY = 0
+    agent.style.removeProperty("--gaze-x")
+    agent.style.removeProperty("--gaze-y")
+    wake()
+  }
+
+  function render(now: number) {
+    frame = 0
+    if (!width || !height || document.hidden || signal.aborted || context?.isContextLost()) return
+    const dt = Math.min((now - last) / 1000, 0.055)
+    last = now
+    const elapsed = (now - start) / 1000
+    const mode = agent.dataset.mode
+    let pitch = 0,
+      yaw = -0.053,
+      roll = 0.009
+    let animate = false
+    if (!reduced.matches) {
+      if (mode === "sleep") {
+        pitch = 0.09 + 0.055 * Math.sin(elapsed * 1.7)
+        roll = -0.041
+        animate = true
+      } else if (mode === "boot") {
+        pitch = Math.sin(elapsed * 6.3) * 0.074
+        roll = 0.047 * Math.sin(elapsed * 5)
+        animate = true
+      } else if (mode === "listen") {
+        pitch = 0.04
+        roll = -0.043
+      } else if (mode === "thinking") {
+        pitch = -0.046
+        roll = 0.033 * Math.sin(elapsed * 8)
+        animate = true
+      } else if (mode === "introduce" || mode === "speaking") {
+        const stacked = root.position.y < monitor.position.y - monitor.scale.y * 0.5
+        yaw = stacked ? -0.08 : -0.23
+        pitch = (stacked ? -0.095 : 0) + 0.029 * Math.sin(elapsed * 6)
+        roll = 0.011
+        animate = true
+      } else if (mode !== "off") {
+        pitch = 0.022 * lookY
+        yaw += lookX * 0.032
+      }
+    }
+
+    const rotation = pivot.rotation
+    const target = [pitch, yaw, roll]
+    const current = [rotation.x, rotation.y, rotation.z]
+    const next = current.map((v, i) => (reduced.matches ? target[i] : T.MathUtils.damp(v, target[i], 9, dt)))
+    rotation.set(next[0], next[1], next[2], "YXZ")
+    head.updateWorldMatrix(true, false)
+    // An orthographic camera maps the rotating face to an affine transform.
+    // Keep live DOM controls perfectly aligned to the mesh, even during a nod.
+    const m = head.matrixWorld.elements
+    const [w, h] = [root.scale.x, root.scale.y]
+    agent.style.transform =
+      "matrix(" +
+      [m[0] / w, -m[1] / w, -m[4] / h, m[5] / h, m[12] - root.position.x, root.position.y - m[13]].join(",") +
+      ")"
+    renderer?.render(scene, camera)
+    if (renderer && !painted) {
+      painted = true
+      ready(true)
+    }
+    // The slow sleep nod only needs a few frames per second. Input wakes it immediately.
+    if (animate && mode === "sleep") sleepTimer = window.setTimeout(wake, 65)
+    else if (animate || next.some((v, i) => Math.abs(v - target[i]) > 0.00015)) wake()
+  }
+
+  const size = new ResizeObserver(resize)
+  for (const element of [stage, main, agent]) size.observe(element)
+  const mode = new MutationObserver(() => {
+    start = performance.now()
+    wake()
   })
-  observer.observe(canvas)
-  observer.observe(board)
-  for (const button of buttons) observer.observe(button)
-  window.addEventListener("scroll", wake, {passive: true, signal})
-  document.addEventListener("visibilitychange", wake, {signal})
-  reduced.addEventListener("change", wake, {signal})
+  mode.observe(agent, {attributes: true, attributeFilter: ["data-mode"]})
+  window.addEventListener("pointermove", pointer, options)
+  document.addEventListener("pointerleave", resetGaze, options)
+  document.addEventListener("visibilitychange", wake, options)
+  reduced.addEventListener("change", resetGaze, options)
+  canvas.addEventListener(
+    "webglcontextlost",
+    () => {
+      painted = false
+      ready(false)
+    },
+    options,
+  )
+  canvas.addEventListener("webglcontextrestored", resize, options)
   signal.addEventListener(
     "abort",
     () => {
       cancelAnimationFrame(frame)
-      observer.disconnect()
-      const textures = new Set<T.Texture>([atlas])
-      const materials = new Set<T.Material>()
-      const geometries = new Set<T.BufferGeometry>()
-      scene.traverse((obj) => {
-        if (!(obj instanceof T.Mesh)) return
-        geometries.add(obj.geometry)
-        for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
-          if (material.map) textures.add(material.map)
-          materials.add(material)
-        }
-      })
-      textures.forEach((t) => t.dispose())
-      materials.forEach((m) => m.dispose())
-      geometries.forEach((g) => g.dispose())
-      renderer.dispose()
+      clearTimeout(sleepTimer)
+      size.disconnect()
+      mode.disconnect()
+      disposeScene(scene)
+      renderer?.dispose()
+      agent.style.removeProperty("transform")
     },
     {once: true},
   )
   resize()
-  cancelAnimationFrame(frame)
-  draw(performance.now())
-  return wake
 }

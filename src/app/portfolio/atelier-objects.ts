@@ -1,120 +1,157 @@
 import * as T from "three"
-import {TessellateModifier} from "three/addons/modifiers/TessellateModifier.js"
-import {height, width, type Print} from "./prints"
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js"
 
-// A binder clip with a folded steel jaw and a wire handle. Dimensions, like
-// the paper outlines, are in coordinates of the reference photograph.
-function binder() {
-  const group = new T.Group()
-  const black = new T.MeshStandardMaterial({color: 0x211e1d, roughness: 0.55})
-  const shape = new T.Shape()
-  shape.moveTo(-8, -5)
-  shape.lineTo(8, -5)
-  shape.lineTo(6, 2)
-  shape.lineTo(-6, 2)
-  shape.closePath()
-  const jaw = new T.ExtrudeGeometry(shape, {depth: 3, bevelSize: 0.4, bevelThickness: 0.4, bevelSegments: 2})
-  group.add(new T.Mesh(jaw, black))
-  const wire = new T.CatmullRomCurve3(
-    [
-      [-5, -4, 4],
-      [-2, 1, 5],
-      [-3, 8, 5],
-      [0, 10, 5],
-      [3, 8, 5],
-      [2, 1, 5],
-      [5, -4, 4],
-    ].map(([x, y, z]) => new T.Vector3(x, y, z)),
-  )
-  group.add(
-    new T.Mesh(
-      new T.TubeGeometry(wire, 24, 0.72, 6),
-      new T.MeshStandardMaterial({color: 0x716b61, metalness: 0.45, roughness: 0.45}),
-    ),
-  )
-  return group
+// One unit is the width / height of the front panel. Its centre is (0,0,0).
+function material(color: number, metalness = 0, roughness = 0.55) {
+  return new T.MeshStandardMaterial({color, metalness, roughness})
 }
 
-// The contact shadow follows the paper outline as its lower edge curls.
-function shadowFor({x, y, w, h, outline}: Print) {
-  const pad = 35
-  const c = document.createElement("canvas")
-  c.width = w + 2 * pad
-  c.height = h + 2 * pad
-  const g = c.getContext("2d")!
-  g.shadowColor = "#251609"
-  g.shadowBlur = 15
-  // Draw the solid silhouette off-canvas so only its soft shadow is sampled.
-  g.shadowOffsetX = c.width
-  g.translate(-c.width, 0)
-  g.beginPath()
-  for (const [u, v] of outline) g.lineTo(pad + u - x, pad + v - y)
-  g.closePath()
-  g.fill()
-  const map = new T.CanvasTexture(c)
+function box(
+  parent: T.Group,
+  mat: T.Material,
+  w: number,
+  h: number,
+  d: number,
+  r: number,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const mesh = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat)
+  mesh.position.set(x, y, z)
+  parent.add(mesh)
+  return mesh
+}
+
+function disc(parent: T.Group, mat: T.Material, r: number, h: number, x: number, y: number, z: number) {
+  const mesh = new T.Mesh(new T.CylinderGeometry(r, r, h, 56), mat)
+  mesh.position.set(x, y, z)
+  parent.add(mesh)
+  return mesh
+}
+
+// Continuous rounded contours give the CRT a recessed, sloping reveal around the tube.
+type Profile = [width: number, height: number, radius: number, y: number, z: number]
+function bezel(profiles: Profile[]) {
+  const vertices: number[] = []
+  const indices: number[] = []
+  const segments = 10
+  const count = 4 * (segments + 1)
+  profiles.forEach(([w, h, r, y, z], level) => {
+    for (let i = 0; i < 4; i++) {
+      const cx = (i === 0 || i === 3 ? 1 : -1) * (w / 2 - r)
+      const cy = y + (i < 2 ? 1 : -1) * (h / 2 - r)
+      for (let j = 0; j <= segments; j++) {
+        const theta = ((i + j / segments) * Math.PI) / 2
+        const p = vertices.length / 3
+        vertices.push(cx + r * Math.cos(theta), cy + r * Math.sin(theta), z)
+        if (!level) continue
+        const q = p - level * count === count - 1 ? p - count + 1 : p + 1
+        indices.push(p - count, q - count, p, q - count, q, p)
+      }
+    }
+  })
+  const geo = new T.BufferGeometry()
+  geo.setAttribute("position", new T.Float32BufferAttribute(vertices, 3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+// A satin reflection running along the brushed aluminium stem and foot.
+function aluminium() {
+  const canvas = document.createElement("canvas")
+  canvas.width = 256
+  canvas.height = 2
+  const ctx = canvas.getContext("2d")!
+  const gradient = ctx.createLinearGradient(0, 0, 256, 0)
+  const colors = ["#362d28", "#857871", "#b7afa7", "#f4efe8", "#c3b9b1", "#817467", "#55423a", "#e0c6a6"]
+  colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color))
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 256, 2)
+  const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
-  const material = new T.MeshBasicMaterial({map, transparent: true, depthWrite: false})
-  return new T.Mesh(new T.PlaneGeometry(c.width, c.height), material)
+  return new T.MeshStandardMaterial({map, roughness: 0.34, metalness: 0.12})
 }
 
-export function createPrint(scene: T.Scene, atlas: T.Texture, sheet: Print) {
-  const {x, y, w, h, outline, clips} = sheet
-  const paper = new T.Group()
-  const shadow = shadowFor(sheet)
-  scene.add(shadow, paper)
-  const centerX = x + w / 2,
-    centerY = y + h / 2
-  const contour = outline.map(([u, v]) => new T.Vector2(u - centerX, centerY - v))
-  const shape = new T.ShapeGeometry(new T.Shape(contour))
-  const mesh = new TessellateModifier(17, 12).modify(shape)
-  shape.dispose()
-  const points = mesh.getAttribute("position")
-  const rest = points.array.slice()
-  const uv = mesh.getAttribute("uv")
-  const colors = new T.BufferAttribute(new Float32Array(rest.length), 3)
-  mesh.setAttribute("color", colors)
-  for (let i = 0; i < points.count; i++) {
-    const u = centerX + points.getX(i)
-    let v = centerY - points.getY(i)
-    // Continue the unprinted top margin underneath each movable metal jaw.
-    for (const [cx, cy] of clips) {
-      if (Math.abs(u - cx) < 17 && v < cy + 10) v = cy + 10
-    }
-    if (atlas instanceof T.CanvasTexture) uv.setXY(i, u / w, 1 - v / h)
-    else uv.setXY(i, u / width, 1 - v / height)
-  }
-  const page = new T.Mesh(mesh, new T.MeshBasicMaterial({map: atlas, side: T.DoubleSide, vertexColors: true}))
-  page.frustumCulled = false
-  paper.add(page)
-  const bindings = new T.Group()
-  const clip = binder()
-  for (const [u, v] of clips) {
-    const instance = clip.clone()
-    instance.position.set(u - centerX, centerY - v, 1.2)
-    bindings.add(instance)
-  }
-  paper.add(bindings)
+export function makeMonitor() {
+  const root = new T.Group()
+  const metal = aluminium()
+  const ink = material(0x100f10, 0.1)
+  const stem = box(root, metal, 0.205, 0.29, 0.045, 0.012, 0, -0.474, -0.14)
+  stem.rotation.x = -0.28
+  box(root, ink, 0.354, 0.012, 0.23, 0.006, 0, -0.632, -0.047).rotation.x = 0.17
+  box(root, metal, 0.36, 0.02, 0.236, 0.009, 0, -0.623, -0.047).rotation.x = 0.17
+  box(root, metal, 1, 1, 0.048, 0.018, 0, 0, -0.027)
+  box(root, ink, 0.995, 0.995, 0.036, 0.015, 0, 0, -0.014)
+  return root
+}
 
-  let lastBend = -1
-  function bend(amount: number) {
-    if (Math.abs(lastBend - amount) < 0.0001) return
-    lastBend = amount
-    // Integrate an arc down the sheet, preserving its length and keeping the
-    // bound edge stationary. A slight twist lets the free corners catch light.
-    for (let i = 0; i < points.count; i++) {
-      const px = rest[3 * i],
-        py = rest[3 * i + 1]
-      const edge = (2 * px) / w
-      const length = h / 2 - py
-      const curvature = (0.001 + amount * (0.51 + 0.13 * edge + 0.07 * edge * edge)) / h
-      const angle = curvature * length
-      const z = (1 - Math.cos(angle)) / curvature
-      points.setXYZ(i, px, h / 2 - Math.sin(angle) / curvature, z)
-      const light = 1 + 0.22 * Math.sin(angle * 3.5) - 0.18 * angle * angle
-      colors.setXYZ(i, light, light, light)
-    }
-    points.needsUpdate = true
-    colors.needsUpdate = true
+export function makeAgent() {
+  const root = new T.Group()
+  const head = new T.Group()
+  const pivot = new T.Group()
+  const shell = material(0xf2ce9f, 0.02, 0.56)
+  const side = material(0x3e3835)
+  const seam = material(0x211914)
+  const shadow = material(0x957756)
+  const gold = material(0xc6a273, 0.24, 0.38)
+  root.add(pivot)
+  pivot.position.set(0, -0.51, -0.185)
+  head.position.set(0, 0.51, 0.185)
+  pivot.add(head)
+
+  // Low swivel foot, separate from the tilting monitor housing.
+  const base = new T.Group()
+  base.position.set(0, -0.655, -0.12)
+  base.rotation.x = 0.115
+  root.add(base)
+  box(base, seam, 0.77, 0.035, 0.54, 0.016, 0, -0.031, 0)
+  box(base, shell, 0.795, 0.079, 0.563, 0.022, 0, 0.01, 0)
+  disc(base, shadow, 0.302, 0.064, 0, 0.077, -0.24)
+  disc(base, seam, 0.287, 0.012, 0, 0.11, -0.24)
+  disc(base, gold, 0.305, 0.025, 0, 0.128, -0.24)
+  // Recess the lower controls behind the chin rather than in front of it.
+  box(head, shadow, 0.91, 0.095, 0.42, 0.015, 0, -0.518, -0.252)
+  box(head, shell, 0.901, 0.071, 0.417, 0.012, 0, -0.537, -0.248)
+  box(head, side, 0.985, 0.982, 0.264, 0.04, 0, 0, -0.215)
+  box(head, side, 0.902, 0.861, 0.35, 0.065, 0, 0.002, -0.454)
+  for (let i = 0; i < 17; i++) {
+    box(head, seam, 0.91, 0.011, 0.191, 0.005, 0, -0.284 + i * 0.035, -0.476)
   }
-  return {paper, bindings, shadow, bend}
+
+  const frame = bezel([
+    [1, 1, 0.046, 0, -0.135],
+    [1, 1, 0.046, 0, -0.025],
+    [0.997, 0.997, 0.045, 0, -0.014],
+    [0.989, 0.989, 0.043, 0, -0.005],
+    [0.972, 0.972, 0.042, 0, 0],
+    [0.955, 0.955, 0.039, 0, 0],
+    [0.864, 0.794, 0.072, 0.047, 0],
+    [0.853, 0.783, 0.07, 0.047, -0.004],
+    [0.841, 0.771, 0.069, 0.047, -0.013],
+    [0.821, 0.751, 0.072, 0.047, -0.048],
+    [0.813, 0.743, 0.073, 0.047, -0.065],
+  ])
+  head.add(new T.Mesh(frame, shell))
+  box(head, seam, 0.842, 0.774, 0.05, 0.024, 0, 0.047, -0.086)
+  for (const x of [-0.275, -0.148]) {
+    disc(head, seam, 0.033, 0.012, x, -0.516, -0.036).rotation.x = Math.PI / 2
+    disc(head, gold, 0.028, 0.025, x, -0.517, -0.026).rotation.x = Math.PI / 2
+    box(head, seam, 0.003, 0.014, 0.002, 0.001, x, -0.507, -0.013)
+  }
+  return {root, head, pivot}
+}
+
+export function disposeScene(scene: T.Scene) {
+  const materials = new Set<T.Material>()
+  scene.traverse((obj) => {
+    if (!(obj instanceof T.Mesh)) return
+    obj.geometry.dispose()
+    materials.add(obj.material)
+  })
+  materials.forEach((mat) => {
+    if (mat instanceof T.MeshStandardMaterial) mat.map?.dispose()
+    mat.dispose()
+  })
 }

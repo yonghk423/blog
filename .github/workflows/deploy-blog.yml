@@ -78,6 +78,9 @@ jobs:
           curl -fsS --retry 3 --max-time 45 "$url/" -o "$RUNNER_TEMP/blog-home.html"
           grep -q '<main' "$RUNNER_TEMP/blog-home.html"
           grep -q '/studies/' "$RUNNER_TEMP/blog-home.html"
+          curl -fsS --retry 3 --max-time 45 "$url/portfolio" -o "$RUNNER_TEMP/blog-portfolio.html"
+          grep -q 'ClariPlatform WorkList' "$RUNNER_TEMP/blog-portfolio.html"
+          grep -q '포트폴리오 AI Agent Sheep' "$RUNNER_TEMP/blog-portfolio.html"
           curl -fsS --retry 3 --max-time 45 "$url/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml"
           grep -q 'https://www.yong-hee.com/studies/' "$RUNNER_TEMP/sitemap.xml"
           gcloud run services update-traffic "$SERVICE" "${flags[@]}" \

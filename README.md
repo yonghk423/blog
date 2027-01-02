@@ -16,6 +16,14 @@ npm install
 cd studio && npm install
 ```
 
+## Blog Portfolio Agent · Sheep
+
+Set `OPENAI_API_KEY` in the server's `.env.local` and restart the development server to connect Sheep to GPT-6 Astra on `/portfolio`. Use a key from the `Blog Portfolio Agent` project with Responses API access. Keep it out of client variables and version control.
+
+The assistant sends the current question, the preceding question and answer, the selected project ID and public portfolio summaries to OpenAI. It requests `gpt-6-astra` on Flex with low reasoning effort, `store: false` and up to 512 output tokens. The only allowed action displays a portfolio entry. The CRT displays `로컬 검색` when the key is absent or a request fails. It never retries on a more expensive tier.
+
+Each server process permits up to six upstream requests per visitor IP per minute and 100 total per hour. These counters reset on restart and are independent across instances. For public deployments, enforce shared limits at the gateway.
+
 ## Develop
 
 Terminal 1 — site:
