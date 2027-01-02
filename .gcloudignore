@@ -1,0 +1,17 @@
+.git
+.git/**
+.gitignore
+.next
+.next/**
+node_modules
+node_modules/**
+.env*
+**/.env*
+**/.DS_Store
+**/*.pem
+**/*.key
+studio
+docs/geo-series
+docs/pokitstory-next
+gha-creds-*.json
+**/gha-creds-*.json

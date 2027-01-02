@@ -1,0 +1,83 @@
+name: Deploy blog to Cloud Run
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'docs/daylight/**'
+      - 'docs/viewer/**'
+      - 'docs/worklist/**'
+      - 'package*.json'
+      - 'next.config.ts'
+      - 'tsconfig.json'
+      - 'postcss.config.mjs'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.gcloudignore'
+      - '.github/workflows/deploy-blog.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-yonghee-blog
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROJECT: yonghee-blog
+      REGION: us-east4
+      SERVICE: yonghee-blog
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Package only the blog source before authentication
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/blog-src"
+          git archive "$GITHUB_SHA" Dockerfile .dockerignore .gcloudignore \
+            package.json package-lock.json next.config.ts postcss.config.mjs tsconfig.json \
+            src public docs/daylight docs/viewer docs/worklist | tar -x -C "$RUNNER_TEMP/blog-src"
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: yonghee-blog
+          workload_identity_provider: projects/343501773687/locations/global/workloadIdentityPools/blog-github/providers/develop
+          service_account: blog-deploy@yonghee-blog.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build with Cloud Build and deploy without production traffic
+        run: |
+          set -euo pipefail
+          gcloud run deploy "$SERVICE" --project="$PROJECT" --region="$REGION" \
+            --source="$RUNNER_TEMP/blog-src" --quiet --no-traffic --tag=candidate \
+            --service-account="blog-runtime@$PROJECT.iam.gserviceaccount.com" \
+            --build-service-account="projects/$PROJECT/serviceAccounts/blog-build@$PROJECT.iam.gserviceaccount.com" \
+            --cpu=1 --memory=1Gi --port=8080 --concurrency=20 --min=0 --max=3 --cpu-throttling \
+            --update-labels="source-commit=$GITHUB_SHA"
+
+      - name: Check the new revision and promote only on success
+        run: |
+          set -euo pipefail
+          flags=(--project="$PROJECT" --region="$REGION" --quiet)
+          service=$(gcloud run services describe "$SERVICE" "${flags[@]}" --format=json)
+          target=$(jq -e '.status.traffic[] | select(.tag=="candidate")' <<< "$service")
+          url=$(jq -er '.url' <<< "$target")
+          revision=$(jq -er '.revisionName' <<< "$target")
+          test "$revision" = "$(jq -er '.status.latestReadyRevisionName' <<< "$service")"
+          curl -fsS --retry 3 --max-time 45 "$url/" -o "$RUNNER_TEMP/blog-home.html"
+          grep -q '<main' "$RUNNER_TEMP/blog-home.html"
+          grep -q '/studies/' "$RUNNER_TEMP/blog-home.html"
+          curl -fsS --retry 3 --max-time 45 "$url/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml"
+          grep -q 'https://www.yong-hee.com/studies/' "$RUNNER_TEMP/sitemap.xml"
+          gcloud run services update-traffic "$SERVICE" "${flags[@]}" \
+            --to-revisions="$revision=100" --remove-tags=candidate
