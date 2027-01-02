@@ -1,3 +1,4 @@
+import {renderCloudBuildQuotaChart} from "./cloud-build-quota-chart"
 import {renderBuildUsageChart} from "./build-usage-chart"
 import {CloudRunCostChart} from "./cloud-run-cost-chart"
 import type {Metadata} from "next"
@@ -154,7 +155,7 @@ export default async function StudyPage({params}: Props) {
           {english ? <p><a href={`/en/studies/${slug}`} hrefLang="en">Read in English</a></p> : null}
           {post.body?.length ? (
             <div className={bodyClassName}>
-              <PortableBody value={post.body} afterTable={isCloudRunCostStudy ? renderBuildUsageChart : undefined} />
+              <PortableBody value={post.body} afterTable={isCloudRunCostStudy ? (table) => renderBuildUsageChart(table) ?? renderCloudBuildQuotaChart(table) : undefined} />
             </div>
           ) : null}
         </article>
